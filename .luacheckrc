@@ -1,7 +1,6 @@
 std = "lua51"
 
 unused_args = false
-trailing_whitespace = false
 max_line_length = false
 
 exclude_files = {
@@ -135,7 +134,7 @@ files = {
     ["cli.lua"] = {
         ignore = {
             "542", "211/AUTOADDLOOT_TYPE_ALL", "211/what", "431/frame",
-            "111/b", "113/b",
+            "111/b", "113/b", "612",
         },
     },
     ["db.lua"] = {
@@ -161,13 +160,13 @@ files = {
             "211/AUTOADDLOOT_TYPE_ALL", "211/AUTOADDLOOT_TYPE_DISABLE",
             "211/POPUPOUTSTANDING_TYPE_ALL", "211/POPUPOUTSTANDING_TYPE_DISABLE",
             "412/idx", "241/all", "431/t", "211/editDebitTemplate",
-            "421/editDebitTemplate", "421/t", "421/tt",
+            "421/editDebitTemplate", "421/t", "421/tt", "611", "612",
         },
     },
     ["trade.lua"] = {
         ignore = {
             "211/GUI", "311/addtoCheckbtn", "422/t", "422/p",
-            "211/POPUPOUTSTANDING_TYPE_DISABLE",
+            "211/POPUPOUTSTANDING_TYPE_DISABLE", "611", "612",
         },
     },
     ["utils.lua"] = {
