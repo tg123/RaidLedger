@@ -1,6 +1,7 @@
 package-as: RaidLedger
 enable-nolib-creation: false
 ignore:
+  - .luacheckrc
   - README.md
   - README-zhCN.md
   - extract_locale.sh
