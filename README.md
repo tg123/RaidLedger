@@ -12,6 +12,13 @@ Some codes, scrolling ui and loot message parsing, are borrowed from `ClassicRai
 
  * [中文介绍](README-zhCN.md)
 
+## CI
+
+Pull requests build a package without publishing it and run `luacheck .`.
+Lint also runs on pushes to `main`; `v*` tags publish packages.
+The Lua 5.1 lint configuration declares WoW globals, excludes bundled libraries,
+and baselines existing warnings by file and name.
+
 ### How to toggle the ledger panel
 
 You can use either way:
