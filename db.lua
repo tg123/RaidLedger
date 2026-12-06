@@ -1,5 +1,7 @@
 local _, ADDONSELF = ...
 
+local GetItemInfo = ADDONSELF.compat.GetItemInfo
+local LE_ITEM_QUALITY_RARE = ADDONSELF.compat.LE_ITEM_QUALITY_RARE
 
 local RegEvent = ADDONSELF.regevent
 

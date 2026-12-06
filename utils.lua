@@ -1,6 +1,9 @@
 local _, ADDONSELF = ...
 
 local L = ADDONSELF.L
+local GetItemInfo = ADDONSELF.compat.GetItemInfo
+local SendChatMessage = ADDONSELF.compat.SendChatMessage
+local BNSendWhisper = ADDONSELF.compat.BNSendWhisper
 
 ADDONSELF.print = function(msg)
     DEFAULT_CHAT_FRAME:AddMessage("|CFFFF0000<|r|CFFFFD100RaidLedger|r|CFFFF0000>|r"..(msg or "nil"))
@@ -49,7 +52,7 @@ local function SendToCurrrentChannel(msg)
     elseif chatType == "BN_WHISPER" then
         BNSendWhisper(BNet_GetBNetIDAccount(whisperTo), msg)
     else
-        if chatType == "SAY" or chatType "YELL" or chatType == "CHANNEL" then
+        if chatType == "SAY" or chatType == "YELL" or chatType == "CHANNEL" then
             if not IsInInstance() then
                 ADDONSELF.print(L["You can send messages to this channel when you are in an instance only"])
                 return

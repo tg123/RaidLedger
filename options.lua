@@ -2,6 +2,7 @@ local _, ADDONSELF = ...
 local L = ADDONSELF.L
 local RegEvent = ADDONSELF.regevent
 local Database = ADDONSELF.db
+local LE_ITEM_QUALITY_RARE = ADDONSELF.compat.LE_ITEM_QUALITY_RARE
 
 local f = CreateFrame("Frame", nil, UIParent, BackdropTemplateMixin and "BackdropTemplate" or nil)
 

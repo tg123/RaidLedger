@@ -14,6 +14,12 @@ local GenExport = ADDONSELF.genexport
 local GenReport = ADDONSELF.genreport
 local SendToChatSlowly = ADDONSELF.sendchat
 local GetMoneyStringL = ADDONSELF.GetMoneyStringL
+local GetItemInfo = ADDONSELF.compat.GetItemInfo
+local GetItemIcon = ADDONSELF.compat.GetItemIcon
+local SendChatMessage = ADDONSELF.compat.SendChatMessage
+local ChatEdit_InsertLink = ADDONSELF.compat.ChatEdit_InsertLink
+local LE_AUTOCOMPLETE_PRIORITY_IN_GROUP = ADDONSELF.compat.LE_AUTOCOMPLETE_PRIORITY_IN_GROUP
+local issecretvalue = ADDONSELF.compat.issecretvalue
 
 local function GetRosterNumber()
     local all = {}
@@ -2011,8 +2017,11 @@ function GUI:Init()
                             })
 
                             local rt = GetRaidTargetIndex("raid" .. i)
+                            if issecretvalue(rt) then
+                                rt = nil
+                            end
                             if not groups[subgroup].assist and rt then
-                                groups[subgroup].assist = " {rt" .. i .. "} " .. UnitName("raid" .. i) .. " {rt" .. i .. "} "
+                                groups[subgroup].assist = " {rt" .. rt .. "} " .. UnitName("raid" .. i) .. " {rt" .. rt .. "} "
                             end
 
                             groups[subgroup].members[name] = true

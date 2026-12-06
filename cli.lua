@@ -6,6 +6,8 @@ local Database = ADDONSELF.db
 local Print = ADDONSELF.print
 local deformat = ADDONSELF.deformat
 local RegEvent = ADDONSELF.regevent
+local GetItemInfo = ADDONSELF.compat.GetItemInfo
+local ChatEdit_GetActiveWindow = ADDONSELF.compat.ChatEdit_GetActiveWindow
 
 hooksecurefunc("SetItemRef", function(link)
     if GUI.mainframe:IsShown() and IsShiftKeyDown() then

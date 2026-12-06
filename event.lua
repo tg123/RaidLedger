@@ -1,8 +1,17 @@
 local ADDONNAME, ADDONSELF = ...
 
+local issecretvalue = ADDONSELF.compat.issecretvalue
+
 local f = CreateFrame("Frame")
 local m = {}
 f:SetScript("OnEvent", function(self, event, ...)
+    -- Midnight: chat payloads are secret during chat messaging lockdown and cannot be inspected
+    for i = 1, select("#", ...) do
+        if issecretvalue((select(i, ...))) then
+            return
+        end
+    end
+
     if event == "ADDON_LOADED" then
         local name = select(1, ...)
 
