@@ -36,6 +36,7 @@ lib\LibDBIcon-1.0\LibDBIcon-1.0.lua
 lib\lib-st\Core.lua
 lib\LibDeformat-3.0\LibDeformat-3.0.lua
 
+compat.lua
 locales.lua
 utils.lua
 event.lua
