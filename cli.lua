@@ -109,7 +109,7 @@ RegEvent("ADDON_LOADED", function()
     Database:SetConfig("minimapicons", config)
 
     icon:Register("RaidLedger", ldb:NewDataObject("RaidLedger", {
-            icon = "Interface\\Icons\\inv_misc_note_03",
+            icon = "Interface\\AddOns\\RaidLedger\\icon",
             OnClick = function() 
                 if GUI.mainframe:IsShown() then
                     GUI.mainframe:Hide()
@@ -136,7 +136,7 @@ do
 
             local cleartoast = frame:AddSimpleAlertFrameSubSystem("MoneyWonAlertFrameTemplate", function(frame, text)
 
-                frame.Icon:SetTexture("Interface\\Icons\\inv_misc_note_03")
+                frame.Icon:SetTexture("Interface\\AddOns\\RaidLedger\\icon")
                 frame.Label:SetText(L["Raid Ledger"])
                 frame.Amount:SetText(L["Click here to clear ledger"])
                 frame.Amount:SetWidth(180)
