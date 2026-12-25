@@ -23,6 +23,21 @@ compat.ChatEdit_GetActiveWindow = function()
     return ChatEdit_GetActiveWindow()
 end
 
+compat.OpenStackSplit = function(owner, maxStack, count)
+    local frame = StackSplitFrame
+    if frame.OpenStackSplitFrame then
+        frame:OpenStackSplitFrame(maxStack, owner, "BOTTOMLEFT", "TOPLEFT", 1)
+        frame.split = count
+        frame.StackSplitText:SetText(count)
+        frame:UpdateStackSplitFrame(maxStack)
+    else
+        OpenStackSplitFrame(maxStack, owner, "BOTTOMLEFT", "TOPLEFT", 1)
+        frame.split = count
+        StackSplitText:SetText(count)
+        UpdateStackSplitFrame(maxStack)
+    end
+end
+
 compat.LE_ITEM_QUALITY_RARE = (Enum and Enum.ItemQuality and Enum.ItemQuality.Rare) or LE_ITEM_QUALITY_RARE or 3
 compat.LE_AUTOCOMPLETE_PRIORITY_IN_GROUP = (Enum and Enum.AutoCompletePriority and Enum.AutoCompletePriority.InGroup) or LE_AUTOCOMPLETE_PRIORITY_IN_GROUP
 

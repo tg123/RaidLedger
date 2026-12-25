@@ -18,6 +18,7 @@ local GetItemInfo = ADDONSELF.compat.GetItemInfo
 local GetItemIcon = ADDONSELF.compat.GetItemIcon
 local SendChatMessage = ADDONSELF.compat.SendChatMessage
 local ChatEdit_InsertLink = ADDONSELF.compat.ChatEdit_InsertLink
+local OpenStackSplit = ADDONSELF.compat.OpenStackSplit
 local LE_AUTOCOMPLETE_PRIORITY_IN_GROUP = ADDONSELF.compat.LE_AUTOCOMPLETE_PRIORITY_IN_GROUP
 local issecretvalue = ADDONSELF.compat.issecretvalue
 
@@ -406,42 +407,6 @@ function GUI:Init()
 
         end
 
-        local slideShowMoneyFrame = function(self, button)
-            if button == "RightButton" then
-                self:SetValueStep(1)
-                OpenStackSplitFrame(999999, self, "BOTTOMLEFT", "TOPLEFT", 1)
-                StackSplitText:SetText(self:GetValue())
-                StackSplitFrame.split = self:GetValue()
-                UpdateStackSplitFrame(999999)
-            else
-                StackSplitFrame:Hide()
-                self:SetValueStep(self.slidestep)
-                self:SetMinMaxValues(self.slidemin, self.slidemax)
-            end
-
-        end
-
-        local slideMoneySet = function(owner, split)
-            if owner.moneyslide then
-                local min = math.min(split, owner.slidemin)
-                local max = math.max(split, owner.slidemax)
-                owner:SetMinMaxValues(min, max)
-                owner:SetValueStep(1)
-                owner:SetValue(split)
-            end
-        end
-
-        do
-            hooksecurefunc(StackSplitText, "SetText", function(self, value)
-                if StackSplitFrame.owner.moneyslide then
-                    if not strfind(value, "MoneyFrame") then
-                        self:SetText(GOLD_AMOUNT_TEXTURE_STRING:format(value))
-                    end
-                end
-            end)
-        end
-
-
         -- do
         --     local s = CreateFrame("Slider", nil, bf, "OptionsSliderTemplate")
         --     s:SetOrientation('HORIZONTAL')
@@ -495,13 +460,6 @@ function GUI:Init()
         --         value = math.floor(value)
         --         s.Text:SetText(GOLD_AMOUNT_TEXTURE_STRING:format(value))
         --     end)
-
-        --     s.moneyslide = true
-        --     s.SplitStack = slideMoneySet
-        --     s.slidestep = s:GetValueStep()
-        --     s.slidemin, s.slidemax = s:GetMinMaxValues()
-        --     s:SetScript("OnMouseDown", slideShowMoneyFrame)
-        --     s:SetScript("OnMouseUp", slideShowMoneyFrame)
 
         --     s:SetScript("OnEnter", function()
         --         tooltip:SetOwner(s, "ANCHOR_RIGHT")
@@ -612,13 +570,6 @@ function GUI:Init()
             --             value = math.floor(value)
             --             s.Text:SetText(GOLD_AMOUNT_TEXTURE_STRING:format(value))
             --         end)
-
-            --         s.moneyslide = true
-            --         s.SplitStack = slideMoneySet
-            --         s.slidestep = s:GetValueStep()
-            --         s.slidemin, s.slidemax = s:GetMinMaxValues()
-            --         s:SetScript("OnMouseDown", slideShowMoneyFrame)
-            --         s:SetScript("OnMouseUp", slideShowMoneyFrame)
 
             --         s:SetScript("OnEnter", function()
             --             tooltip:SetOwner(s, "ANCHOR_RIGHT")
@@ -1458,10 +1409,7 @@ function GUI:Init()
 
                 cellFrame:SetScript("OnClick", function()
                     if cellFrame.curEntry["detail"]["type"] == "ITEM" then
-                        OpenStackSplitFrame(999, cellFrame, "BOTTOMLEFT", "TOPLEFT", 1)
-                        StackSplitText:SetText(cellFrame.curEntry["detail"]["count"])
-                        StackSplitFrame.split = cellFrame.curEntry["detail"]["count"]
-                        UpdateStackSplitFrame(999)
+                        OpenStackSplit(cellFrame, 999, cellFrame.curEntry["detail"]["count"])
                     end
                 end)
 

@@ -152,8 +152,7 @@ files = {
     },
     ["gui.lua"] = {
         ignore = {
-            "542", "211/celldata", "211/owned", "211/slideShowMoneyFrame",
-            "211/slideMoneySet", "221/usegold", "221/usepercent", "211/ensureone",
+            "542", "211/celldata", "211/owned", "221/usegold", "221/usepercent", "211/ensureone",
             "211/idx", "211/c", "211/cnt", "421/cnt", "431/itemTexture",
             "431/b", "432/self", "111/txt", "113/txt", "113/bidClick",
         },
