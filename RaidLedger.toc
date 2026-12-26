@@ -3,27 +3,27 @@
 ## X-Wago-ID: aN0YLA6j
 ## Title: Raid Ledger
 ## IconTexture: Interface\AddOns\RaidLedger\icon
-## Title-deDE: @localization(locale="deDE", key="TITLE")@
-## Title-esES: @localization(locale="esES", key="TITLE")@
-## Title-esMX: @localization(locale="esMX", key="TITLE")@
-## Title-frFR: @localization(locale="frFR", key="TITLE")@
-## Title-itIT: @localization(locale="itIT", key="TITLE")@
-## Title-koKR: @localization(locale="koKR", key="TITLE")@
-## Title-ptBR: @localization(locale="ptBR", key="TITLE")@
-## Title-ruRU: @localization(locale="ruRU", key="TITLE")@
-## Title-zhCN: @localization(locale="zhCN", key="TITLE")@
-## Title-zhTW: @localization(locale="zhTW", key="TITLE")@
-## Notes: @localization(locale="enUS", key="TOC_NOTES")@
-## Notes-deDE: @localization(locale="deDE", key="TOC_NOTES")@
-## Notes-esES: @localization(locale="esES", key="TOC_NOTES")@
-## Notes-esMX: @localization(locale="esMX", key="TOC_NOTES")@
-## Notes-frFR: @localization(locale="frFR", key="TOC_NOTES")@
-## Notes-itIT: @localization(locale="itIT", key="TOC_NOTES")@
-## Notes-koKR: @localization(locale="koKR", key="TOC_NOTES")@
-## Notes-ptBR: @localization(locale="ptBR", key="TOC_NOTES")@
-## Notes-ruRU: @localization(locale="ruRU", key="TOC_NOTES")@
-## Notes-zhCN: @localization(locale="zhCN", key="TOC_NOTES")@
-## Notes-zhTW: @localization(locale="zhTW", key="TOC_NOTES")@
+## Title-deDE: Raid Ledger - Raidkassenbuch
+## Title-esES: Raid Ledger
+## Title-esMX: Raid Ledger
+## Title-frFR: Raid Ledger
+## Title-itIT: Raid Ledger
+## Title-koKR: Raid Ledger 공격대 장부
+## Title-ptBR: Raid Ledger
+## Title-ruRU: Raid Ledger - Рейдовая книга
+## Title-zhCN: Raid Ledger 金团账本
+## Title-zhTW: Raid Ledger 金團帳本
+## Notes: A ledger for GDKP raids: records income and expenses and works out the share per member. Feedback: farmer1992@gmail.com
+## Notes-deDE: Ein Kassenbuch für GDKP- und Goldraids: erfasst Einnahmen und Ausgaben und berechnet die Anteile. Feedback: farmer1992@gmail.com
+## Notes-esES: Un libro de cuentas para bandas GDKP: anota ingresos y gastos y calcula la parte de cada miembro. Comentarios: farmer1992@gmail.com
+## Notes-esMX: Un libro de cuentas para bandas GDKP: anota ingresos y gastos y calcula la parte de cada miembro. Comentarios: farmer1992@gmail.com
+## Notes-frFR: Un registre pour les raids GDKP : note les revenus et les dépenses et calcule la part de chacun. Commentaires : farmer1992@gmail.com
+## Notes-itIT: Un registro per le incursioni GDKP: annota entrate e spese e calcola la quota di ogni membro. Commenti: farmer1992@gmail.com
+## Notes-koKR: 골드 공격대(GDKP)용 장부입니다. 수입과 지출을 기록하고 1인당 분배금을 계산합니다. 의견: farmer1992@gmail.com
+## Notes-ptBR: Um livro-caixa para raides GDKP: registra receitas e despesas e calcula a parte de cada membro. Comentários: farmer1992@gmail.com
+## Notes-ruRU: Книга учета для рейдов GDKP: записывает доходы и расходы и считает долю каждого участника. Обратная связь: farmer1992@gmail.com
+## Notes-zhCN: 金团记账助手：记录收入与支出，自动计算人均分成。反馈：farmer1992@gmail.com
+## Notes-zhTW: 金團記帳助手：記錄收入與支出，自動計算每人分紅。意見回饋：farmer1992@gmail.com
 ## SavedVariablesPerCharacter: RaidLedgerDatabase
 ## Author: Boshi Lian(farmer1992@gmail.com)
 ## Version: @project-version@

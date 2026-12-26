@@ -8,7 +8,9 @@ I would not have been able to build RaidLedger without `ClassicRaidTracker`
 Some codes, scrolling ui and loot message parsing, are borrowed from `ClassicRaidTracker`.
 
 ## Localization
- <https://www.curseforge.com/wow/addons/raidledger/localization>
+
+Translations are in [`locales.lua`](locales.lua), and the addon title and description are in
+[`RaidLedger.toc`](RaidLedger.toc). Pull requests to add or improve them are welcome.
 
  * [中文介绍](README-zhCN.md)
 
