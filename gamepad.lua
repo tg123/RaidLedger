@@ -36,9 +36,31 @@ local function CreateWindow(parent, strata)
     return w
 end
 
+-- Escape calls close, all other keys reach the game. Whether keys reach the game cannot be
+-- changed in combat, so a frame shown there ignores the keyboard instead of blocking it.
+local function CloseOnEscape(frame, close)
+    frame:SetScript("OnShow", function()
+        local canChange = not InCombatLockdown()
+        frame:EnableKeyboard(canChange)
+        if canChange then
+            frame:SetPropagateKeyboardInput(true)
+        end
+    end)
+
+    frame:SetScript("OnKeyDown", function(_, key)
+        if not InCombatLockdown() then
+            frame:SetPropagateKeyboardInput(key ~= "ESCAPE")
+        end
+        if key == "ESCAPE" then
+            close()
+        end
+    end)
+end
+
 -- A window for a page of the Settings panel, which borrows the page while it is open
 Gamepad.CreatePageWindow = function(page)
     local w = CreateWindow(UIParent, "DIALOG")
+    CloseOnEscape(w, function() w:Hide() end)
     w:SetSize(630, 590)
     w:SetPoint("CENTER")
     w:SetMovable(true)
@@ -95,6 +117,7 @@ local function CreateList()
     cover:Hide()
 
     list = CreateWindow(cover, "FULLSCREEN_DIALOG")
+    CloseOnEscape(list, function() cover:Hide() end)
     list:Show()
     list.cover = cover
     list.rows = {}
@@ -104,9 +127,10 @@ local function GetRow(i)
     local row = list.rows[i]
     if not row then
         row = CreateFrame("Button", nil, list)
+        local y = -14 - (i - 1) * ROW_HEIGHT
         row:SetHeight(ROW_HEIGHT)
-        row:SetPoint("TOPLEFT", 14, -14 - (i - 1) * ROW_HEIGHT)
-        row:SetPoint("RIGHT", -14, 0)
+        row:SetPoint("TOPLEFT", 14, y)
+        row:SetPoint("TOPRIGHT", -14, y)
         row:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
 
         row.check = row:CreateTexture(nil, "ARTWORK")
@@ -189,11 +213,12 @@ Gamepad.ShowMenu = function(settings)
     return Gamepad.ShowList(nil, entries)
 end
 
-local popup
+local POPUP_HEIGHT = 130
+local popups = {}
 
-local function CreatePopup()
-    popup = CreateWindow(UIParent, "FULLSCREEN_DIALOG")
-    popup:SetPoint("TOP", 0, -135)
+local function CreatePopup(info)
+    local popup = CreateWindow(UIParent, "FULLSCREEN_DIALOG")
+    CloseOnEscape(popup, function() popup:Hide() end)
 
     popup.message = popup:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
     popup.message:SetPoint("TOP", 0, -22)
@@ -203,7 +228,7 @@ local function CreatePopup()
     popup.accept:SetSize(128, 22)
     popup.accept:SetPoint("BOTTOMRIGHT", popup, "BOTTOM", -6, 16)
     popup.accept:SetScript("OnClick", function()
-        if not popup.info.OnAccept(popup) then
+        if not info.OnAccept(popup) then
             popup:Hide()
         end
     end)
@@ -219,14 +244,34 @@ local function CreatePopup()
     popup.EditBox:SetAutoFocus(false)
     popup.EditBox:SetScript("OnEnterPressed", function() popup.accept:Click() end)
     popup.EditBox:SetScript("OnEscapePressed", function() popup:Hide() end)
+    return popup
+end
+
+-- The highest place on screen without another open popup
+local function FindFreeSlot(popup)
+    local used = {}
+    for _, other in pairs(popups) do
+        if other ~= popup and other:IsShown() then
+            used[other.slot] = true
+        end
+    end
+
+    local slot = 0
+    while used[slot] do
+        slot = slot + 1
+    end
+    return slot
 end
 
 -- info: an entry of StaticPopupDialogs. Only the fields used by this addon are supported.
+-- Each entry has a popup of its own, so that different ones can be open together.
 Gamepad.ShowPopup = function(info)
-    if not popup then
-        CreatePopup()
-    end
-    popup.info = info
+    local popup = popups[info] or CreatePopup(info)
+    popups[info] = popup
+
+    popup.slot = FindFreeSlot(popup)
+    popup:ClearAllPoints()
+    popup:SetPoint("TOP", 0, -135 - popup.slot * POPUP_HEIGHT)
 
     popup.message:SetText(info.text)
     popup.accept:SetText(info.button1)

@@ -1610,30 +1610,36 @@ function GUI:Init()
             self:UpdateLootTableFromDatabase()
         end
 
+        local isCostType = function(t)
+            return function()
+                return (valueTypeMenuCtx.entry["costtype"] or "GOLD") == t
+            end
+        end
+
         local valueTypeMenu = {
             {
-                costtype = "GOLD",
+                checked = isCostType("GOLD"),
                 text = GOLD_AMOUNT_TEXTURE_STRING:format(""),
                 func = function()
                     setCostType("GOLD")
                 end,
             },
             {
-                costtype = "PROFIT_PERCENT",
+                checked = isCostType("PROFIT_PERCENT"),
                 text =  GREEN_FONT_COLOR:WrapTextInColorCode(" % " .. L["Net profit"]),
                 func = function()
                     setCostType("PROFIT_PERCENT")
                 end,
             },
             {
-                costtype = "REVENUE_PERCENT",
+                checked = isCostType("REVENUE_PERCENT"),
                 text = LIGHTBLUE_FONT_COLOR:WrapTextInColorCode(" % " .. L["Total income"]),
                 func = function()
                     setCostType("REVENUE_PERCENT")
                 end,
             },
             {
-                costtype = "MUL_AVG",
+                checked = isCostType("MUL_AVG"),
                 text = " * " .. L["Share per member"],
                 func = function()
                     setCostType("MUL_AVG")
@@ -1692,10 +1698,6 @@ function GUI:Init()
             if entry["type"] == "DEBIT" then
                 cellFrame:SetScript("OnClick", function()
                     valueTypeMenuCtx.entry = entry
-                    for _, m in pairs(valueTypeMenu) do
-                        m.checked = m.costtype == type
-                    end
-
                     EasyMenu(valueTypeMenu)
                 end)
 

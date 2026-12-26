@@ -75,6 +75,46 @@ T.describe("gamepad UI", function()
         T.assert.equal(7, got)
     end)
 
+    itOnGamepad("list rows are below each other", function()
+        local entries = {}
+        for i = 1, 5 do
+            entries[i] = { text = "row " .. i, func = function() end }
+        end
+        local list = Gamepad.ShowList(nil, entries)
+        local tops, heights = {}, {}
+        for i = 1, 5 do
+            tops[i], heights[i] = list.rows[i]:GetTop(), list.rows[i]:GetHeight()
+        end
+        list.cover:Hide()
+
+        if not tops[1] then
+            T.skip("needs the layout of a real client")
+        end
+        for i = 1, 5 do
+            T.assert.is_true(math.abs(heights[i] - heights[1]) < 0.5 and heights[i] > 10, "height of row " .. i)
+            T.assert.is_true(i == 1 or tops[i] < tops[i - 1] - 10, "position of row " .. i)
+        end
+    end)
+
+    itOnGamepad("different popups can be open together", function()
+        local accepted = {}
+        local function info(name)
+            return { text = name, button1 = "OK", button2 = "Cancel", OnAccept = function() table.insert(accepted, name) end }
+        end
+        local first, second = Gamepad.ShowPopup(info("first")), Gamepad.ShowPopup(info("second"))
+        T.assert.is_true(first:IsShown() and second:IsShown(), "both are open")
+        T.assert.is_true(first.slot ~= second.slot, "different places")
+
+        click(first.accept)
+        T.assert.same({ "first" }, accepted)
+        T.assert.is_true(second:IsShown(), "second stays open")
+        second:GetScript("OnKeyDown")(second, "A")
+        T.assert.is_true(second:IsShown(), "other keys keep it open")
+        second:GetScript("OnKeyDown")(second, "ESCAPE")
+        T.assert.is_false(second:IsShown(), "Escape closes it")
+        T.assert.same({ "first" }, accepted, "Escape does not accept")
+    end)
+
     itOnGamepad("popups pass their text on", function()
         local got
         local popup = Gamepad.ShowPopup({
