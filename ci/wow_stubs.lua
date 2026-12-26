@@ -39,6 +39,11 @@ function Widget:GetScript(name) return self.scripts[name] end
 function Widget:SetParent(parent) self.parent = parent end
 function Widget:GetParent() return self.parent end
 function Widget:IsShown() return self.shown end
+function Widget:IsVisible() return isVisible(self) end
+function Widget:SetShown(shown) if shown then self:Show() else self:Hide() end end
+function Widget:IsEnabled() return not self.disabled end
+function Widget:SetEnabled(enabled) self.disabled = not enabled end
+function Widget:GetEffectiveScale() return 1 end
 function Widget:GetFrameStrata() return "MEDIUM" end
 function Widget:SetFrameStrata() end
 function Widget:GetFrameLevel() return 1 end
@@ -233,6 +238,7 @@ return function(layout, shiftDown)
 
     env.GetLocale = function() return "enUS" end
     env.GetMoneyString = tostring
+    env.GetCursorPosition = function() return 0, 0 end
     env.UnitName = function() return "Player" end
     env.IsShiftKeyDown = function() return shiftDown end
     env.FauxScrollFrame_GetOffset = function() return 0 end

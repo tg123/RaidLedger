@@ -106,7 +106,7 @@ local function AddLootFromTrade(beneficiary, cost, items)
                     cost = tonumber(ADDONSELF.compat.GetPopupEditBox(self):GetText())     
                     Database:AddOrUpdateLoot(item.item, item.count, beneficiary, cost, true)
                 end
-                StaticPopup_Show("OUTSTANDING_AMOUNT", item)
+                ADDONSELF.ShowPopup("OUTSTANDING_AMOUNT")
             end
         else
             Database:AddOrUpdateLoot(item.item, item.count, beneficiary, cost / 10000, false)

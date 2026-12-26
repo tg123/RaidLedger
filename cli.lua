@@ -124,7 +124,7 @@ RegEvent("ADDON_LOADED", function()
 end)
 
 local clearledger = function()
-    StaticPopup_Show("RAIDLEDGER_CLEARMSG")
+    ADDONSELF.ShowPopup("RAIDLEDGER_CLEARMSG")
 end
 
 
