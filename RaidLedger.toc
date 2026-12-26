@@ -54,6 +54,7 @@ tests\framework.lua
 tests\helpers.lua
 tests\cases\ledger.lua
 tests\cases\money.lua
+tests\cases\options.lua
 tests\cases\stacksplit.lua
 tests\runner.lua
 #@end-debug@
