@@ -32,7 +32,7 @@ do
     b.text = b:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     b.text:SetPoint("LEFT", b, "RIGHT", 0, 1)
     b:SetPoint("LEFT", f, 5, 0)
-    b.text:SetText(L["Add to"] .. " " .. L["Raid Ledger"])
+    b.text:SetText(L["Add to Raid Ledger"])
 
     f:SetWidth(b.text:GetStringWidth() + 50)
     addtoCheckbtn = b
@@ -110,7 +110,7 @@ local function AddLootFromTrade(beneficiary, cost, items)
             end
         else
             Database:AddOrUpdateLoot(item.item, item.count, beneficiary, cost / 10000, false)
-            Print(L["Item added"] .. " " .. item.item .. " " .. L["Beneficiary"] .. " " .. beneficiary .. " " ..
+            Print(L["Item added:"] .. " " .. item.item .. " " .. L["Recipient"] .. ": " .. beneficiary .. " " ..
                       GetMoneyString(cost))
         end
         -- only record item in database
@@ -135,7 +135,7 @@ RegEvent("UI_INFO_MESSAGE", function(_, text)
 end)
 
 StaticPopupDialogs["OUTSTANDING_AMOUNT"] = {
-    text = L["Input Outstanding Amount"],
+    text = L["Enter the unpaid amount"],
     button1 = ACCEPT,
     button2 = CANCEL,
     timeout = 0,

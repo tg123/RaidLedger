@@ -1,6 +1,6 @@
 # RaidLedger
 
-A ledger for GDKP/gold run raid.
+A ledger for GDKP raids.
 
 ## Special Thanks to [ClassicRaidTracker](https://gitlab.com/wenlock/ClassicRaidTracker)
 
@@ -19,34 +19,45 @@ Lint also runs on pushes to `main`; `v*` tags publish packages.
 The Lua 5.1 lint configuration declares WoW globals, excludes bundled libraries,
 and baselines existing warnings by file and name.
 
-### How to toggle the ledger panel
+## Tests
 
-You can use either way:
- * via `/raidledger`
- * Click `Raid Ledger` button on raid panel
+Pull requests run the tests with a stand-in for the WoW client. To run them locally:
+
+```
+lua5.1 ci/run.lua            # all tests
+lua5.1 ci/run.lua <filter>   # only tests whose name matches <filter>
+```
+
+To run them in game, use a git checkout as the addon folder (the tests are stripped from
+CurseForge/Wago packages), then type:
+
+```
+/raidledgertest
+/raidledgertest <filter>
+```
+
+The results are shown in a pop-up you can copy with Ctrl+A / Ctrl+C. To also test
+splitting an entry, hold Shift from pressing Enter until the pop-up opens. The tests use
+a temporary ledger and do not change yours. They cannot run in combat.
+### How to open the ledger
+
+ * Type `/raidledger`
+ * Click the minimap icon
+ * Click the `Raid Ledger` button on the raid frame
 
 ### Features
- 
- * Create a summary and report to raid channel
- * Smart looter name autocomplete. `1` for all members in subgroup `1`, `hunter` for all hunters in raid group
- * Loot charges (credit for team) and looter can be modified at any time
- * Customized reason credit for team, e.g. `Package: all rare loot` for 100G
- * Compensation for special raid members
-    * `%` Percentage Net Profit mode
-    * `*` Multiple Per Member credit mode
-    * `Gold` Addtitonal gold mode
-   
- * Calculate gold run per member credit for each raid members
- * Loot during raid will be added to ledger automatically
-    
-    `/raidledlger toggle` to change mode
-    
-    * On
-    * In Raid Only
-    * Off
-    
- * Easy to export as text in order to copy/paste to a third party website.
 
+ * Records loot in raids automatically. You can change when and from which quality in the options
+ * Reports a summary to raid chat
+ * Every price and recipient can be changed at any time
+ * Completes player names: type `1` for the members of subgroup 1, or `hunter` for all hunters in the raid
+ * Custom income entries, e.g. `Package: all rare loot` for 100 gold
+ * Extra pay for players who earned it
+    * `%` a percentage of the net profit or total income
+    * `*` a multiple of the share per member
+    * a fixed amount of gold
+ * Works out the share per member
+ * Exports as text or CSV to paste elsewhere
 ## Third Party Licenses
  
  * <https://www.wowace.com/projects/lib-st>

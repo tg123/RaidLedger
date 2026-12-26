@@ -48,3 +48,12 @@ gui.lua
 
 trade.lua
 cli.lua
+
+#@debug@
+tests\framework.lua
+tests\helpers.lua
+tests\cases\ledger.lua
+tests\cases\money.lua
+tests\cases\stacksplit.lua
+tests\runner.lua
+#@end-debug@

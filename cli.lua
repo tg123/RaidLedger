@@ -16,12 +16,12 @@ hooksecurefunc("SetItemRef", function(link)
         if linkType == "item" then
             -- local _, itemLink = GetItemInfo(target)
             -- if itemLink then
-            --     Print(L["Item added"] .. " " .. itemLink)
+            --     Print(L["Item added:"] .. " " .. itemLink)
             --     Database:AddLoot(itemLink, 1, "", 0, true)
             -- end
         elseif linkType == "player" then
             local playerName = strsplit("-", target)
-            Print(L["Compensation added"] .. " " .. playerName)
+            Print(L["Compensation added:"] .. " " .. playerName)
 
             local edit = GetCurrentKeyBoardFocus()
 
@@ -49,7 +49,7 @@ do
         if GUI.mainframe:IsShown() and not ChatEdit_GetActiveWindow() then
             local _, itemLink = GetItemInfo(link)
             if itemLink then
-                Print(L["Item added"] .. " " .. itemLink)
+                Print(L["Item added:"] .. " " .. itemLink)
                 Database:AddLoot(itemLink, 1, "", 0, true)
             end
 
@@ -138,7 +138,7 @@ do
 
                 frame.Icon:SetTexture("Interface\\AddOns\\RaidLedger\\icon")
                 frame.Label:SetText(L["Raid Ledger"])
-                frame.Amount:SetText(L["Click here to clear ledger"])
+                frame.Amount:SetText(L["Click to clear the ledger"])
                 frame.Amount:SetWidth(180)
                 frame.Amount:SetFontObject(GameFontWhite)
                 frame:SetScript("OnClick", clearledger)
@@ -193,8 +193,8 @@ SlashCmdList["RAIDLEDGER"] = function(msg, editbox)
     if cmd == "" then
         GUI:Show()
 
-        Print(L["Shift + item/name to add to record"])
-        Print(L["Right click to remove record"])
+        Print(L["Shift-click an item or player to add a record"])
+        Print(L["Right-click a record to remove it"])
         -- Print(L["Shift + Right click to remove ALL SAME record"])
         -- ShowCurrentAutoLootType()
         -- Print("[".. L["/raidledger"] .. " toggle] " .. L["toggle Auto recording on/off"])
@@ -207,7 +207,7 @@ SlashCmdList["RAIDLEDGER"] = function(msg, editbox)
         local _, itemLink = GetItemInfo(strtrim(msg))
         if itemLink then
             Database:AddLoot(itemLink, 1, "", 0, true)
-            Print(L["Item added"] .. " " .. itemLink)
+            Print(L["Item added:"] .. " " .. itemLink)
         end
     end
 

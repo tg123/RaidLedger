@@ -35,7 +35,7 @@ elif [ "x$1" == "xloc" ];then
 else
 	# import to wowace
 	# 
-	cat *.lua | grep "L\[\".*?\"]"  -Po | sed -e s/$/' = true'/g | sort -u
-	echo 'L["TOC_NOTES"] = "A ledger for GDKP/gold run raid. Feedback: farmer1992@gmail.com"'
+	grep -hv "^\s*--" *.lua | grep "L\[\".*?\"]"  -Po | LC_ALL=C sort -u | sed -e s/$/' = true'/g
+	echo 'L["TOC_NOTES"] = "A ledger for GDKP raids: records income and expenses and works out the share per member. Feedback: farmer1992@gmail.com"'
 	echo 'L["TITLE"] = "Raid Ledger"'
 fi
