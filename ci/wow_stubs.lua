@@ -79,6 +79,21 @@ local function newWidget(parent, strict)
     })
 end
 
+-- The part of DropdownButton that the addon uses. The items of the last menu are in "radios".
+function Widget:GenerateMenu()
+    local radios = {}
+    self.radios = radios
+    self.menuGenerator(self, {
+        CreateRadio = function(_, text, isSelected, setSelected, data)
+            table.insert(radios, { text = text, isSelected = isSelected, setSelected = setSelected, data = data })
+        end,
+    })
+end
+function Widget:SetupMenu(generator)
+    self.menuGenerator = generator
+    self:GenerateMenu()
+end
+
 function Widget:CreateTexture() return newWidget(self) end
 function Widget:CreateFontString() return newWidget(self) end
 function Widget:CreateAnimationGroup() return newWidget(self) end
@@ -124,6 +139,44 @@ local function addStackSplit(env, layout)
     end
 end
 
+-- "methods": the Settings panel supports the gamepad, as on Retail and 1.60, so that
+-- OpenToCategory reaches code that is blocked for addons.
+local function addSettings(env, layout)
+    local panel = newWidget(env.UIParent, true)
+    local categories, current = {}, nil
+    panel.shown = false
+
+    panel.Open = function(self)
+        self:Show()
+        current = nil
+    end
+    panel.SelectCategory = function(_, category) current = category end
+    panel.GetCurrentCategory = function() return current end
+    panel.GetCategoryList = function()
+        return { GetCategory = function(_, id) return categories[id] end }
+    end
+    if layout == "methods" then
+        panel.FocusContainer = function() error("Interface action failed because of an AddOn") end
+    end
+
+    env.SettingsPanel = panel
+    env.HideUIPanel = function(frame) frame:Hide() end
+    env.Settings = {
+        RegisterCanvasLayoutCategory = function()
+            local id = #categories + 1
+            return { GetID = function() return id end, SetExpanded = noop }
+        end,
+        RegisterAddOnCategory = function(category) categories[category:GetID()] = category end,
+        OpenToCategory = function(id)
+            panel:Open()
+            if panel.FocusContainer then
+                panel:FocusContainer()
+            end
+            panel:SelectCategory(categories[id])
+        end,
+    }
+end
+
 return function(layout, shiftDown)
     local env = setmetatable({}, { __index = _G })
     env._G = env
@@ -131,8 +184,7 @@ return function(layout, shiftDown)
     for _, name in ipairs({
         "AutoCompleteEditBox_SetAutoCompleteSource", "EnumerateFrames", "FauxScrollFrame_Update",
         "GetCurrentKeyBoardFocus", "GetRaidRosterInfo", "HandleModifiedItemClick", "InCombatLockdown",
-        "IsInRaid", "RaidFrame_LoadUI", "SetItemRef", "UIDropDownMenu_AddButton",
-        "UIDropDownMenu_GetSelectedValue", "UIDropDownMenu_SetSelectedValue", "UIDropDownMenu_SetText",
+        "IsInRaid", "RaidFrame_LoadUI", "SetItemRef",
     }) do
         env[name] = noop
     end
@@ -184,16 +236,10 @@ return function(layout, shiftDown)
     env.UnitName = function() return "Player" end
     env.IsShiftKeyDown = function() return shiftDown end
     env.FauxScrollFrame_GetOffset = function() return 0 end
-    env.UIDropDownMenu_CreateInfo = function() return {} end
-    env.UIDropDownMenu_Initialize = function(_, initialize) initialize() end
     env.C_Timer = { After = noop, NewTimer = noop, NewTicker = noop }
     env.C_ChatInfo = { SendChatMessage = noop }
     env.C_BattleNet = { SendWhisper = noop }
     env.MenuUtil = { CreateContextMenu = noop }
-    env.Settings = {
-        RegisterCanvasLayoutCategory = function() return {} end,
-        RegisterAddOnCategory = noop,
-    }
 
     local link = "|cffffffff|Hitem:2589::::::::|h[Linen Cloth]|h|r"
     local linen = { ["2589"] = true, ["Linen Cloth"] = true, [link] = true }
@@ -237,6 +283,7 @@ return function(layout, shiftDown)
         end,
     }
     addStackSplit(env, layout)
+    addSettings(env, layout)
 
     local function fire(event, ...)
         for frame in pairs(listeners[event] or {}) do

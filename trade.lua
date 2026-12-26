@@ -103,7 +103,7 @@ local function AddLootFromTrade(beneficiary, cost, items)
             local popupoutstanding = Database:GetConfigOrDefault("popupoutstanding", POPUPOUTSTANDING_TYPE_RAID)
             if popupoutstanding  == POPUPOUTSTANDING_TYPE_ALL or (popupoutstanding == POPUPOUTSTANDING_TYPE_RAID and IsInRaid()) then
                 StaticPopupDialogs["OUTSTANDING_AMOUNT"].OnAccept = function (self)
-                    cost = tonumber(self.editBox:GetText())     
+                    cost = tonumber(ADDONSELF.compat.GetPopupEditBox(self):GetText())     
                     Database:AddOrUpdateLoot(item.item, item.count, beneficiary, cost, true)
                 end
                 StaticPopup_Show("OUTSTANDING_AMOUNT", item)
@@ -144,6 +144,6 @@ StaticPopupDialogs["OUTSTANDING_AMOUNT"] = {
     hideOnEscape = 1,
     multiple = 0,
     OnShow = function (self)
-        self.editBox:SetText("0")
+        ADDONSELF.compat.GetPopupEditBox(self):SetText("0")
     end,
 }

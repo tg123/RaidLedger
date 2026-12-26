@@ -19,6 +19,7 @@ local GetItemIcon = ADDONSELF.compat.GetItemIcon
 local SendChatMessage = ADDONSELF.compat.SendChatMessage
 local ChatEdit_InsertLink = ADDONSELF.compat.ChatEdit_InsertLink
 local OpenStackSplit = ADDONSELF.compat.OpenStackSplit
+local OpenSettings = ADDONSELF.compat.OpenSettings
 local LE_AUTOCOMPLETE_PRIORITY_IN_GROUP = ADDONSELF.compat.LE_AUTOCOMPLETE_PRIORITY_IN_GROUP
 local issecretvalue = ADDONSELF.compat.issecretvalue
 
@@ -1115,7 +1116,7 @@ function GUI:Init()
                 text = OPTIONS,
                 notCheckable = true,
                 func = function()
-                    Settings.OpenToCategory(ADDONSELF.settingcategory.ID)
+                    OpenSettings(ADDONSELF.settingcategory)
                 end,
             },
             {
@@ -1189,7 +1190,7 @@ function GUI:Init()
         b:SetPoint("BOTTOMLEFT", 400, 15)
         b:SetText(OPTIONS)
         b:SetScript("OnClick", function()
-            Settings.OpenToCategory(ADDONSELF.settingcategory.ID)
+            OpenSettings(ADDONSELF.settingcategory)
         end)
     end
 

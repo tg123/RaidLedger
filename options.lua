@@ -3,6 +3,7 @@ local L = ADDONSELF.L
 local RegEvent = ADDONSELF.regevent
 local Database = ADDONSELF.db
 local LE_ITEM_QUALITY_RARE = ADDONSELF.compat.LE_ITEM_QUALITY_RARE
+local GetPopupEditBox = ADDONSELF.compat.GetPopupEditBox
 
 local f = CreateFrame("Frame", nil, UIParent, BackdropTemplateMixin and "BackdropTemplate" or nil)
 
@@ -23,136 +24,59 @@ do
     t:SetPoint("TOPLEFT", f, 20, -50)
 end
 
+local function CreateDropdown(label, x, y)
+    local t = CreateFrame("DropdownButton", nil, f, "WowStyle1DropdownTemplate")
+    t:SetPoint("TOPLEFT", f, x, y)
+    t:SetWidth(135)
+
+    local tt = t:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    tt:SetPoint("BOTTOMLEFT", t, "TOPLEFT", 0, 3)
+    tt:SetText(label)
+
+    return t
+end
+
+-- choices: list of { text, value }
+local function CreateConfigDropdown(label, x, y, key, default, choices)
+    local function isSelected(value)
+        return Database:GetConfigOrDefault(key, default) == value
+    end
+
+    local function setSelected(value)
+        Database:SetConfig(key, value)
+    end
+
+    CreateDropdown(label, x, y):SetupMenu(function(_, root)
+        for _, choice in ipairs(choices) do
+            root:CreateRadio(choice[1], isSelected, setSelected, choice[2])
+        end
+    end)
+end
+
 RegEvent("ADDON_LOADED", function()
-    -- dropbox filter
     do
-        local t = CreateFrame("Frame", nil, f, "UIDropDownMenuTemplate")
-        t:SetPoint("TOPLEFT", f, 5, -100)
-
-        local tt = t:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-        tt:SetPoint("BOTTOMLEFT", t, "TOPLEFT", 20, 0)
-        tt:SetText(L["Minimum loot quality"])
-
-        local onclick = function(self)
-            UIDropDownMenu_SetSelectedValue(t, self.value)
-            Database:SetConfig("filterlevel", self.value)
+        local qualities = { { ALL, -1 } }
+        for i = 0, getn(ITEM_QUALITY_COLORS)-4  do
+            table.insert(qualities, { _G["ITEM_QUALITY"..i.."_DESC"], i })
         end
 
-        UIDropDownMenu_Initialize(t, function()
-            local info = UIDropDownMenu_CreateInfo()
-            info.text = ALL
-            info.value = -1
-            info.func = onclick
-            info.classicChecks = true
-            UIDropDownMenu_AddButton(info)
-            for i = 0, getn(ITEM_QUALITY_COLORS)-4  do
-                info.text = _G["ITEM_QUALITY"..i.."_DESC"]
-                info.value = i
-                info.func = onclick
-                info.checked = nil
-                UIDropDownMenu_AddButton(info)
-            end
-        end)
-
-        UIDropDownMenu_SetSelectedValue(t, Database:GetConfigOrDefault("filterlevel", LE_ITEM_QUALITY_RARE))
+        CreateConfigDropdown(L["Minimum loot quality"], 20, -100, "filterlevel", LE_ITEM_QUALITY_RARE, qualities)
     end
 
-    -- autoadd filter
     do
-        -- TODO const
-        local AUTOADDLOOT_TYPE_ALL = 0
-        -- local AUTOADDLOOT_TYPE_PARTY = 1
-        local AUTOADDLOOT_TYPE_RAID = 1
-        local AUTOADDLOOT_TYPE_DISABLE = 2
+        -- TODO const, the same values are used in cli.lua and trade.lua
+        local TYPE_ALL = 0
+        local TYPE_RAID = 1
+        local TYPE_DISABLE = 2
 
-        local t = CreateFrame("Frame", nil, f, "UIDropDownMenuTemplate")
-        t:SetPoint("TOPLEFT", f, 150, -100)
+        local choices = {
+            { ALL, TYPE_ALL },
+            { L["In raid only"], TYPE_RAID },
+            { NONE, TYPE_DISABLE },
+        }
 
-        local tt = t:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-        tt:SetPoint("BOTTOMLEFT", t, "TOPLEFT", 20, 0)
-        tt:SetText(L["Auto-record loot"])
-
-        local onclick = function(self)
-            UIDropDownMenu_SetSelectedValue(t, self.value)
-            Database:SetConfig("autoaddloot", self.value)
-        end
-
-        UIDropDownMenu_Initialize(t, function()
-            do
-                local info = UIDropDownMenu_CreateInfo()
-                info.text = ALL
-                info.value = 0
-                info.func = onclick
-                UIDropDownMenu_AddButton(info)
-            end
-
-            do
-                local info = UIDropDownMenu_CreateInfo()
-                info.text = L["In raid only"]
-                info.value = 1
-                info.func = onclick
-                UIDropDownMenu_AddButton(info)
-            end
-
-            do
-                local info = UIDropDownMenu_CreateInfo()
-                info.text = NONE
-                info.value = 2
-                info.func = onclick
-                UIDropDownMenu_AddButton(info)
-            end
-        end)
-
-        UIDropDownMenu_SetSelectedValue(t, Database:GetConfigOrDefault("autoaddloot", AUTOADDLOOT_TYPE_RAID))
-    end
-
-    -- popup outstanding input dialog
-    do
-        -- TODO const
-        local POPUPOUTSTANDING_TYPE_ALL = 0
-        -- local AUTOADDLOOT_TYPE_PARTY = 1
-        local POPUPOUTSTANDING_TYPE_RAID = 1
-        local POPUPOUTSTANDING_TYPE_DISABLE = 2
-
-        local t = CreateFrame("Frame", nil, f, "UIDropDownMenuTemplate")
-        t:SetPoint("TOPLEFT", f, 300, -100)
-
-        local tt = t:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-        tt:SetPoint("BOTTOMLEFT", t, "TOPLEFT", 20, 0)
-        tt:SetText(L["Ask for unpaid amount"])
-
-        local onclick = function(self)
-            UIDropDownMenu_SetSelectedValue(t, self.value)
-            Database:SetConfig("popupoutstanding", self.value)
-        end
-
-        UIDropDownMenu_Initialize(t, function()
-            do
-                local info = UIDropDownMenu_CreateInfo()
-                info.text = ALL
-                info.value = 0
-                info.func = onclick
-                UIDropDownMenu_AddButton(info)
-            end
-
-            do
-                local info = UIDropDownMenu_CreateInfo()
-                info.text = L["In raid only"]
-                info.value = 1
-                info.func = onclick
-                UIDropDownMenu_AddButton(info)
-            end
-
-            do
-                local info = UIDropDownMenu_CreateInfo()
-                info.text = NONE
-                info.value = 2
-                info.func = onclick
-                UIDropDownMenu_AddButton(info)
-            end
-        end)
-
-        UIDropDownMenu_SetSelectedValue(t, Database:GetConfigOrDefault("popupoutstanding", POPUPOUTSTANDING_TYPE_RAID))
+        CreateConfigDropdown(L["Auto-record loot"], 165, -100, "autoaddloot", TYPE_RAID, choices)
+        CreateConfigDropdown(L["Ask for unpaid amount"], 315, -100, "popupoutstanding", TYPE_RAID, choices)
     end
 
     do
@@ -277,17 +201,20 @@ RegEvent("ADDON_LOADED", function()
     end    
 
     do
-        local t = CreateFrame("Frame", nil, f, "UIDropDownMenuTemplate")
-        t:SetPoint("TOPLEFT", f, 5, -200)
-
-        local tt = t:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-        tt:SetPoint("BOTTOMLEFT", t, "TOPLEFT", 20, 0)
-        tt:SetText(L["Expense template"])
+        local t = CreateDropdown(L["Expense template"], 20, -200)
+        t:SetDefaultText(NONE)
 
         local templates = Database:GetConfigOrDefault("debittemplates", {})
+        local selected = Database:GetConfigOrDefault("debittemplateidx", nil)
+
+        -- Call after changing the templates or the selection from outside the menu
+        local refresh = function()
+            t:SetEnabled(#templates > 0)
+            t:GenerateMenu()
+        end
 
         ADDONSELF.GetDebitTemplate = function(idx)
-            local idx = idx or UIDropDownMenu_GetSelectedValue(t) or "NOTEXISTS"
+            local idx = idx or selected or "NOTEXISTS"
             local s = templates[idx] and templates[idx].value or ""
             local output = {}
 
@@ -340,63 +267,42 @@ RegEvent("ADDON_LOADED", function()
             return output
         end
 
-        local onclick = function(self)
-            local idx = self.value
-            UIDropDownMenu_SetSelectedValue(t, idx)
+        local selectTemplate = function(idx)
+            selected = idx
             Database:SetConfig("debittemplateidx", idx)
-
-            local n = templates[idx] and templates[idx].name or ""
-            UIDropDownMenu_SetText(t, n)
 
             local v = templates[idx] and templates[idx].value or ""
             editDebitTemplate:SetText(v)
         end
 
         local create = function(name)
-            local template = {
-                name = name
-            }
-            table.insert(templates, template)
-
-            local info = UIDropDownMenu_CreateInfo()
-            info.text = template.name
-            info.value = #templates
-            info.func = onclick
-            UIDropDownMenu_AddButton(info)
+            table.insert(templates, { name = name })
         end
 
         local save = function(force)
-            local c = UIDropDownMenu_GetSelectedValue(t)
             local v = editDebitTemplate:GetText()
             if not force and v == "" then
                 return
             end
-            if (not c) or (not templates[c]) then
+            if (not selected) or (not templates[selected]) then
                 create(date())
-                UIDropDownMenu_SetSelectedValue(t, #templates)
-                c = #templates
+                selected = #templates
+                refresh()
             end
 
-            templates[c].value = v
+            templates[selected].value = v
         end
         editDebitTemplate:SetScript("OnTextChanged", function() save(false) end)
 
-        UIDropDownMenu_Initialize(t, function()
-            for i, template in pairs(templates) do
-                -- print(template.name)
-                local info = UIDropDownMenu_CreateInfo()
-                info.text = template.name
-                info.value = i
-                info.func = onclick
-                UIDropDownMenu_AddButton(info)
+        local isSelected = function(idx) return idx == selected end
+        t:SetupMenu(function(_, root)
+            for i, template in ipairs(templates) do
+                root:CreateRadio(template.name, isSelected, selectTemplate, i)
             end
         end)
 
-        do
-            local idx = Database:GetConfigOrDefault("debittemplateidx", nil)
-            UIDropDownMenu_SetSelectedValue(t, idx)    
-            onclick({value = idx})
-        end
+        selectTemplate(selected)
+        refresh()
 
         local popctx = {}
 
@@ -404,7 +310,7 @@ RegEvent("ADDON_LOADED", function()
             local c = popctx.current
 
             if c and templates[c] then
-                self.editBox:SetText(templates[c].name or "")
+                GetPopupEditBox(self):SetText(templates[c].name or "")
             end
         end
 
@@ -414,23 +320,24 @@ RegEvent("ADDON_LOADED", function()
 
             -- if c then rename
             if c and templates[c] then
-                local n = self.editBox:GetText()
+                local n = GetPopupEditBox(self):GetText()
                 if n ~= "" then
                     templates[c].name = n
-                    UIDropDownMenu_SetText(t, n)
+                    refresh()
                 end
                 return
             end
 
-            create(self.editBox:GetText())
-            onclick({value = #templates})
+            create(GetPopupEditBox(self):GetText())
+            selectTemplate(#templates)
+            refresh()
         end
 
         do
             local b = CreateFrame("Button", nil, f, "GameMenuButtonTemplate")
             b:SetWidth(70)
             b:SetHeight(25)
-            b:SetPoint("TOPLEFT", t, 160, 0)
+            b:SetPoint("TOPLEFT", t, 145, 0)
             b:SetText(NEW)
             b:SetScript("OnClick", function()
                 popctx.current = nil
@@ -442,7 +349,7 @@ RegEvent("ADDON_LOADED", function()
             local b = CreateFrame("Button", nil, f, "GameMenuButtonTemplate")
             b:SetWidth(70)
             b:SetHeight(25)
-            b:SetPoint("TOPLEFT", t, 235, 0)
+            b:SetPoint("TOPLEFT", t, 220, 0)
             b:SetText(SAVE)
             b:SetScript("OnClick", function() save(true) end)
         end
@@ -451,22 +358,15 @@ RegEvent("ADDON_LOADED", function()
             local b = CreateFrame("Button", nil, f, "GameMenuButtonTemplate")
             b:SetWidth(70)
             b:SetHeight(25)
-            b:SetPoint("TOPLEFT", t, 310, 0)
+            b:SetPoint("TOPLEFT", t, 295, 0)
             b:SetText(DELETE)
             b:SetScript("OnClick", function()
-                local c = UIDropDownMenu_GetSelectedValue(t)
-
-                if c then
-                    table.remove( templates, c)
+                if selected then
+                    table.remove(templates, selected)
                 end
 
-                if #templates == 0 then
-                    UIDropDownMenu_SetSelectedValue(t, nil)
-                    UIDropDownMenu_SetText(t, "")
-                    editDebitTemplate:SetText("")
-                else
-                    onclick({value = #templates})
-                end
+                selectTemplate(#templates > 0 and #templates or nil)
+                refresh()
             end)
         end
        
@@ -474,13 +374,11 @@ RegEvent("ADDON_LOADED", function()
             local b = CreateFrame("Button", nil, f, "GameMenuButtonTemplate")
             b:SetWidth(70)
             b:SetHeight(25)
-            b:SetPoint("TOPLEFT", t, 385, 0)
+            b:SetPoint("TOPLEFT", t, 370, 0)
             b:SetText(L["Rename"])
             b:SetScript("OnClick", function()
-                local c = UIDropDownMenu_GetSelectedValue(t)
-
-                if c and templates[c] then
-                    popctx.current = c
+                if selected and templates[selected] then
+                    popctx.current = selected
                     StaticPopup_Show("RAIDLEDGER_DEBIT_TEMPLATE_NAME")
                 end
             end)
@@ -490,7 +388,7 @@ RegEvent("ADDON_LOADED", function()
             local b = CreateFrame("Button", nil, f, "GameMenuButtonTemplate")
             b:SetWidth(125)
             b:SetHeight(25)
-            b:SetPoint("TOPLEFT", t, 460, 0)
+            b:SetPoint("TOPLEFT", t, 445, 0)
             b:SetText(L["Import from ledger"])
             b:SetScript("OnClick", function()
                 local items = Database:GetCurrentLedger()["items"]

@@ -23,6 +23,10 @@ compat.ChatEdit_GetActiveWindow = function()
     return ChatEdit_GetActiveWindow()
 end
 
+compat.GetPopupEditBox = function(popup)
+    return popup.EditBox or popup.editBox
+end
+
 compat.OpenStackSplit = function(owner, maxStack, count)
     local frame = StackSplitFrame
     if frame.OpenStackSplitFrame then
@@ -35,6 +39,23 @@ compat.OpenStackSplit = function(owner, maxStack, count)
         frame.split = count
         StackSplitText:SetText(count)
         UpdateStackSplitFrame(maxStack)
+    end
+end
+
+-- Where the Settings panel supports the gamepad (Forever, 12.1.7+), OpenToCategory also calls
+-- SmartNavigation:EnterFocusGroup, which is blocked for addons. Select the category directly there.
+compat.OpenSettings = function(category)
+    local panel = SettingsPanel
+    if not (panel and panel.FocusContainer) then
+        Settings.OpenToCategory(category:GetID())
+        return
+    end
+
+    panel:Open()
+    local entry = panel:GetCategoryList():GetCategory(category:GetID())
+    if entry then
+        entry:SetExpanded(true)
+        panel:SelectCategory(entry)
     end
 end
 
