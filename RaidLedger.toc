@@ -41,6 +41,7 @@ compat.lua
 locales.lua
 utils.lua
 event.lua
+gamepad.lua
 
 db.lua
 options.lua
@@ -55,6 +56,7 @@ tests\helpers.lua
 tests\cases\ledger.lua
 tests\cases\money.lua
 tests\cases\options.lua
+tests\cases\gamepad.lua
 tests\cases\stacksplit.lua
 tests\runner.lua
 #@end-debug@

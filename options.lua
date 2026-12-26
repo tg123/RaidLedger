@@ -4,6 +4,10 @@ local RegEvent = ADDONSELF.regevent
 local Database = ADDONSELF.db
 local LE_ITEM_QUALITY_RARE = ADDONSELF.compat.LE_ITEM_QUALITY_RARE
 local GetPopupEditBox = ADDONSELF.compat.GetPopupEditBox
+local OpenSettings = ADDONSELF.compat.OpenSettings
+local Gamepad = ADDONSELF.gamepad
+local SetupDropdown = ADDONSELF.SetupDropdown
+local ShowPopup = ADDONSELF.ShowPopup
 
 local f = CreateFrame("Frame", nil, UIParent, BackdropTemplateMixin and "BackdropTemplate" or nil)
 
@@ -11,6 +15,16 @@ local f = CreateFrame("Frame", nil, UIParent, BackdropTemplateMixin and "Backdro
 local category = Settings.RegisterCanvasLayoutCategory(f, L["Raid Ledger"])
 ADDONSELF.settingcategory = category
 Settings.RegisterAddOnCategory(category)
+
+local pageWindow
+ADDONSELF.OpenOptions = function()
+    if Gamepad.IsActive() then
+        pageWindow = pageWindow or Gamepad.CreatePageWindow(f)
+        pageWindow:Open()
+    else
+        OpenSettings(category)
+    end
+end
 
 do
     local t = f:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
@@ -46,7 +60,7 @@ local function CreateConfigDropdown(label, x, y, key, default, choices)
         Database:SetConfig(key, value)
     end
 
-    CreateDropdown(label, x, y):SetupMenu(function(_, root)
+    SetupDropdown(CreateDropdown(label, x, y), function(_, root)
         for _, choice in ipairs(choices) do
             root:CreateRadio(choice[1], isSelected, setSelected, choice[2])
         end
@@ -295,7 +309,7 @@ RegEvent("ADDON_LOADED", function()
         editDebitTemplate:SetScript("OnTextChanged", function() save(false) end)
 
         local isSelected = function(idx) return idx == selected end
-        t:SetupMenu(function(_, root)
+        SetupDropdown(t, function(_, root)
             for i, template in ipairs(templates) do
                 root:CreateRadio(template.name, isSelected, selectTemplate, i)
             end
@@ -341,7 +355,7 @@ RegEvent("ADDON_LOADED", function()
             b:SetText(NEW)
             b:SetScript("OnClick", function()
                 popctx.current = nil
-                StaticPopup_Show("RAIDLEDGER_DEBIT_TEMPLATE_NAME")
+                ShowPopup("RAIDLEDGER_DEBIT_TEMPLATE_NAME")
             end)
         end
 
@@ -379,7 +393,7 @@ RegEvent("ADDON_LOADED", function()
             b:SetScript("OnClick", function()
                 if selected and templates[selected] then
                     popctx.current = selected
-                    StaticPopup_Show("RAIDLEDGER_DEBIT_TEMPLATE_NAME")
+                    ShowPopup("RAIDLEDGER_DEBIT_TEMPLATE_NAME")
                 end
             end)
         end

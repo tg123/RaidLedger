@@ -19,7 +19,7 @@ local GetItemIcon = ADDONSELF.compat.GetItemIcon
 local SendChatMessage = ADDONSELF.compat.SendChatMessage
 local ChatEdit_InsertLink = ADDONSELF.compat.ChatEdit_InsertLink
 local OpenStackSplit = ADDONSELF.compat.OpenStackSplit
-local OpenSettings = ADDONSELF.compat.OpenSettings
+local Gamepad = ADDONSELF.gamepad
 local LE_AUTOCOMPLETE_PRIORITY_IN_GROUP = ADDONSELF.compat.LE_AUTOCOMPLETE_PRIORITY_IN_GROUP
 local issecretvalue = ADDONSELF.compat.issecretvalue
 
@@ -162,7 +162,12 @@ local function DrawMenu(root, menuData)
 
 end
 
-local EasyMenu = _G.EasyMenu or function (settings)
+local EasyMenu = function (settings)
+    if Gamepad.IsActive() then
+        Gamepad.ShowMenu(settings)
+        return
+    end
+
     MenuUtil.CreateContextMenu(UIParent, function(ownerRegion, rootDescription)
         DrawMenu(rootDescription, settings)
     end)
@@ -250,7 +255,6 @@ function GUI:Init()
 
     self.mainframe = f
 
-    local menuFrame = CreateFrame("Frame", nil, UIParent, "UIDropDownMenuTemplate")
     do
         self.itemtooltip = CreateFrame("GameTooltip", "RaidLedgerTooltipItem" .. random(10000), UIParent, "GameTooltipTemplate")
         self.commtooltip = CreateFrame("GameTooltip", "RaidLedgerTooltipComm" .. random(10000) , UIParent, "GameTooltipTemplate")
@@ -1043,7 +1047,7 @@ function GUI:Init()
         b:SetPoint("BOTTOMLEFT", 195, 15)
         b:SetText(L["Clear"])
         b:SetScript("OnClick", function()
-            StaticPopup_Show("RAIDLEDGER_CLEARMSG")
+            ADDONSELF.ShowPopup("RAIDLEDGER_CLEARMSG")
         end)
     end
 
@@ -1116,7 +1120,7 @@ function GUI:Init()
                 text = OPTIONS,
                 notCheckable = true,
                 func = function()
-                    OpenSettings(ADDONSELF.settingcategory)
+                    ADDONSELF.OpenOptions()
                 end,
             },
             {
@@ -1176,7 +1180,7 @@ function GUI:Init()
                 end
             end
 
-            EasyMenu(templateMenu, menuFrame, "cursor", 0 , 0, "MENU");
+            EasyMenu(templateMenu)
         end)
 
 
@@ -1190,7 +1194,7 @@ function GUI:Init()
         b:SetPoint("BOTTOMLEFT", 400, 15)
         b:SetText(OPTIONS)
         b:SetScript("OnClick", function()
-            OpenSettings(ADDONSELF.settingcategory)
+            ADDONSELF.OpenOptions()
         end)
     end
 
@@ -1606,30 +1610,36 @@ function GUI:Init()
             self:UpdateLootTableFromDatabase()
         end
 
+        local isCostType = function(t)
+            return function()
+                return (valueTypeMenuCtx.entry["costtype"] or "GOLD") == t
+            end
+        end
+
         local valueTypeMenu = {
             {
-                costtype = "GOLD",
+                checked = isCostType("GOLD"),
                 text = GOLD_AMOUNT_TEXTURE_STRING:format(""),
                 func = function()
                     setCostType("GOLD")
                 end,
             },
             {
-                costtype = "PROFIT_PERCENT",
+                checked = isCostType("PROFIT_PERCENT"),
                 text =  GREEN_FONT_COLOR:WrapTextInColorCode(" % " .. L["Net profit"]),
                 func = function()
                     setCostType("PROFIT_PERCENT")
                 end,
             },
             {
-                costtype = "REVENUE_PERCENT",
+                checked = isCostType("REVENUE_PERCENT"),
                 text = LIGHTBLUE_FONT_COLOR:WrapTextInColorCode(" % " .. L["Total income"]),
                 func = function()
                     setCostType("REVENUE_PERCENT")
                 end,
             },
             {
-                costtype = "MUL_AVG",
+                checked = isCostType("MUL_AVG"),
                 text = " * " .. L["Share per member"],
                 func = function()
                     setCostType("MUL_AVG")
@@ -1688,11 +1698,7 @@ function GUI:Init()
             if entry["type"] == "DEBIT" then
                 cellFrame:SetScript("OnClick", function()
                     valueTypeMenuCtx.entry = entry
-                    for _, m in pairs(valueTypeMenu) do
-                        m.checked = m.costtype == type
-                    end
-
-                    EasyMenu(valueTypeMenu, menuFrame, "cursor", 0 , 0, "MENU");
+                    EasyMenu(valueTypeMenu)
                 end)
 
             end
@@ -1839,7 +1845,7 @@ function GUI:Init()
                         end
                     end
 
-                    StaticPopup_Show("RAIDLEDGER_DELETE_ITEM")
+                    ADDONSELF.ShowPopup("RAIDLEDGER_DELETE_ITEM")
                 else
                     ChatEdit_InsertLink(entry["detail"]["item"])
                 end
@@ -2152,7 +2158,7 @@ function GUI:Init()
 
         b:SetScript("OnClick", function(self, button)
             if button == "RightButton" then
-                EasyMenu(channelTypeMenu, menuFrame, "cursor", 0 , 0, "MENU");
+                EasyMenu(channelTypeMenu)
             else
                 GenReport(Database:GetCurrentLedger()["items"], GUI:GetSplitNumber(), optctx.channel, {
                     short = IsControlKeyDown(),
@@ -2163,7 +2169,7 @@ function GUI:Init()
         end)
 
         ba:SetScript("OnClick", function(self, button)
-            EasyMenu(channelTypeMenu, menuFrame, "cursor", 0 , 0, "MENU");
+            EasyMenu(channelTypeMenu)
         end)
 
         local tooltip = GUI.commtooltip
@@ -2259,7 +2265,7 @@ function GUI:Init()
         end
 
         ba:SetScript("OnClick", function(self, button)
-            EasyMenu(formatMenu, menuFrame, "cursor", 0 , 0, "MENU");
+            EasyMenu(formatMenu)
         end)
     end
 
