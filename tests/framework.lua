@@ -145,9 +145,18 @@ function T.safe_run(fn, ...)
     end
 end
 
-local function err_handler(e)
+-- co is the dead coroutine of a failed async test; without it, the current stack is used.
+local function err_handler(e, co)
     if type(e) == "table" and e._skip == SKIP_MARKER then return e end
-    return tostring(e) .. "\n" .. (debug and debug.traceback("", 2) or "")
+    local stack
+    if not co then
+        stack = debug and debug.traceback("", 2)
+    elseif _G.debugstack then
+        stack = _G.debugstack(co, 0) -- the in-game equivalent
+    else
+        stack = debug and debug.traceback(co, "")
+    end
+    return tostring(e) .. "\n" .. (stack or "")
 end
 
 local function record(state, suite, test, ok, err)
@@ -247,7 +256,7 @@ function T.run(printer, on_done, filter)
             end
             -- coroutine.resume swallows the error into (false, err);
             -- mimic xpcall's err_handler shape for skip/trace formatting.
-            if not ok then err = err_handler(err) end
+            if not ok then err = err_handler(err, co) end
             record(state, suite, test, ok, err)
             schedule(step)
         end

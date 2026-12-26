@@ -80,17 +80,23 @@ SlashCmdList["RAIDLEDGERTEST"] = function(msg)
         or ("Running RaidLedger tests matching %q..."):format(filter))
 
     -- One test per frame; the pop-up opens after all of them have finished.
-    ADDONSELF.test.run(append, function(_, failed, _, selected)
+    ADDONSELF.test.run(append, function(passed, failed, _, selected)
+        local skipped = selected - passed - failed
         local summary
         if selected == 0 then
             summary = ("No tests matched %q"):format(filter)
-        elseif failed == 0 then
-            summary = "All selected tests passed"
-        else
+        elseif failed > 0 then
             summary = ("%d test(s) failed"):format(failed)
+        elseif passed > 0 then
+            summary = ("%d test(s) passed"):format(passed)
+        else
+            summary = "No tests passed"
+        end
+        if skipped > 0 then
+            summary = summary .. (", %d skipped"):format(skipped)
         end
 
-        local color = failed == 0 and selected > 0 and "|cFF60FF60" or "|cFFFF6060"
+        local color = failed == 0 and passed > 0 and "|cFF60FF60" or "|cFFFF6060"
         Print(color .. summary .. "|r")
         lines[#lines + 1] = summary
         show_log(table.concat(lines, "\n"))
