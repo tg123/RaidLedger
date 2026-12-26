@@ -162,9 +162,6 @@ files = {
             "431/b", "432/self", "111/txt", "113/txt", "113/bidClick",
         },
     },
-    ["locales.lua"] = {
-        ignore = { "542" }, -- empty localization stubs
-    },
     ["options.lua"] = {
         ignore = {
             "211/AUTOADDLOOT_TYPE_ALL", "211/AUTOADDLOOT_TYPE_DISABLE",
