@@ -1818,7 +1818,7 @@ function GUI:Init()
                     StaticPopupDialogs["RAIDLEDGER_DELETE_ITEM"].text = L["Remove this record?"]
 
                     if IsShiftKeyDown() then
-                        StaticPopupDialogs["RAIDLEDGER_DELETE_ITEM"].text = L["Remove all identical records?"]
+                        StaticPopupDialogs["RAIDLEDGER_DELETE_ITEM"].text = L["Remove all records of this item?"]
 
                         StaticPopupDialogs["RAIDLEDGER_DELETE_ITEM"].OnAccept = function()
                             StaticPopup_Hide("RAIDLEDGER_DELETE_ITEM")
