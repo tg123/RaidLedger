@@ -18,4 +18,27 @@ jobs:
       env:
         CF_API_KEY: ${{ secrets.CF_API_KEY }}
         WAGO_API_TOKEN: ${{ secrets.WAGO_API_TOKEN }}
+
+    - name: Check packaged RaidLedger with wowlua-ls (advisory)
+      continue-on-error: true
+      run: |
+        shopt -s nullglob
+        archives=(.release/RaidLedger-*.zip)
+        if [ "${#archives[@]}" -eq 0 ]; then
+          echo "::notice::No RaidLedger package ZIP produced; skipping wowlua-ls"
+          exit 0
+        fi
+
+        binary="$RUNNER_TEMP/wowlua_ls"
+        curl --fail --silent --show-error --location --retry 3 \
+          --output "$binary" \
+          https://github.com/TradeSkillMaster/wowlua-ls/releases/download/v1.1.1/wowlua_ls-x86_64-unknown-linux-gnu
+        echo "791ff790e08c0f873b3686ccfc34b26a1b6f6e9a39ec5898d4e4bd0696080fef  $binary" | sha256sum --check
+        chmod +x "$binary"
+
+        for archive in "${archives[@]}"; do
+          extracted="$(mktemp -d "$RUNNER_TEMP/raidledger-package.XXXXXX")"
+          unzip -q "$archive" -d "$extracted"
+          "$binary" check "$extracted/RaidLedger" --severity warning
+        done
         
