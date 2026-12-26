@@ -6,3 +6,5 @@ ignore:
   - README-zhCN.md
   - extract_locale.sh
   - LICENSE
+  - tests
+  - ci

@@ -19,6 +19,26 @@ Lint also runs on pushes to `main`; `v*` tags publish packages.
 The Lua 5.1 lint configuration declares WoW globals, excludes bundled libraries,
 and baselines existing warnings by file and name.
 
+## Tests
+
+Pull requests run the tests with a stand-in for the WoW client. To run them locally:
+
+```
+lua5.1 ci/run.lua            # all tests
+lua5.1 ci/run.lua <filter>   # only tests whose name matches <filter>
+```
+
+To run them in game, use a git checkout as the addon folder (the tests are stripped from
+CurseForge/Wago packages), then type:
+
+```
+/raidledgertest
+/raidledgertest <filter>
+```
+
+The results are shown in a pop-up you can copy with Ctrl+A / Ctrl+C. To also test
+splitting an entry, hold Shift from pressing Enter until the pop-up opens. The tests use
+a temporary ledger and do not change yours. They cannot run in combat.
 ### How to toggle the ledger panel
 
 You can use either way:
