@@ -44,12 +44,12 @@ T.describe("export", function()
         Database:AddDebit("Repair", "Amy", 20, "PROFIT_PERCENT")
 
         T.assert.equal(
-            L["Credit"] .. ",[Sold],1,Bob,5,\r\n"
-                .. L["Debit"] .. ",[Repair],1,Amy,1,20 % " .. L["Net Profit"] .. "\r\n",
+            L["Income"] .. ",[Sold],1,Bob,5,\r\n"
+                .. L["Expense"] .. ",[Repair],1,Amy,1,20 % " .. L["Net profit"] .. "\r\n",
             ADDONSELF.genexport(T.items(), 2, { format = "csv" }), "csv")
 
         local text = ADDONSELF.genexport(T.items(), 2, {})
-        local average = L["Per Member credit"] .. ":" .. ADDONSELF.GetMoneyStringL(20000)
+        local average = L["Share per member"] .. ":" .. ADDONSELF.GetMoneyStringL(20000)
         T.assert.is_true(text:find(average, 1, true), "average in the text export")
     end)
 end)

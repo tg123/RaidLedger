@@ -54,7 +54,7 @@ local function SendToCurrrentChannel(msg)
     else
         if chatType == "SAY" or chatType == "YELL" or chatType == "CHANNEL" then
             if not IsInInstance() then
-                ADDONSELF.print(L["You can send messages to this channel when you are in an instance only"])
+                ADDONSELF.print(L["You can only use this channel inside an instance"])
                 return
             end
         end
@@ -200,11 +200,11 @@ local function GenExportLine(item, c, uselink)
     local s = n .. " (" .. cnt .. ") " .. l .. " " .. GetMoneyStringL(c)
 
     if ct == "PROFIT_PERCENT" then
-        s = s .. " (" .. (item["cost"] or 0) .. " % " .. L["Net Profit"] .. ")"
+        s = s .. " (" .. (item["cost"] or 0) .. " % " .. L["Net profit"] .. ")"
     elseif ct == "REVENUE_PERCENT" then
-        s = s .. " (" .. (item["cost"] or 0) .. " % " .. L["Revenue"] .. ")"
+        s = s .. " (" .. (item["cost"] or 0) .. " % " .. L["Total income"] .. ")"
     elseif ct == "MUL_AVG" then
-        s = s .. " (" .. (item["cost"] or 0) .. " *" .. L["Per Member credit"] .. ")"
+        s = s .. " (" .. (item["cost"] or 0) .. " *" .. L["Share per member"] .. ")"
     end
 
     return s
@@ -256,20 +256,20 @@ local function csv(items, number)
 
         local note = ""
         if ct == "PROFIT_PERCENT" then
-            note = (item["cost"] or 0) .. " % " .. L["Net Profit"]
+            note = (item["cost"] or 0) .. " % " .. L["Net profit"]
         elseif ct == "REVENUE_PERCENT" then
-            note = (item["cost"] or 0) .. " % " .. L["Revenue"]
+            note = (item["cost"] or 0) .. " % " .. L["Total income"]
         elseif ct == "MUL_AVG" then
-            note = (item["cost"] or 0) .. " *" .. L["Per Member credit"]
+            note = (item["cost"] or 0) .. " *" .. L["Share per member"]
         end
 
         return string.join(",", n, cnt, l, c/10000, note) .. CRLF
     end
 
     calcavg(items, number, function(item, c)
-        s = s .. L["Credit"] .. "," .. line(item, c)
+        s = s .. L["Income"] .. "," .. line(item, c)
     end, function(item, c)
-        s = s .. L["Debit"] .. "," .. line(item, c)
+        s = s .. L["Expense"] .. "," .. line(item, c)
     end)
 
     return s
@@ -300,11 +300,11 @@ ADDONSELF.genexport = function(items, n, conf)
     avg = GetMoneyStringL(avg)
 
     s = s .. CRLF
-    s = s .. L["Revenue"] .. ":" .. revenue .. CRLF
-    s = s .. L["Expense"] .. ":" .. expense .. CRLF
-    s = s .. L["Net Profit"] .. ":" .. profit .. CRLF
-    s = s .. L["Split into"] .. ":" .. n .. CRLF
-    s = s .. L["Per Member credit"] .. ":" .. avg .. (conf.rounddown and (" (" .. L["Round down"] .. ")") or "") .. CRLF
+    s = s .. L["Total income"] .. ":" .. revenue .. CRLF
+    s = s .. L["Total expenses"] .. ":" .. expense .. CRLF
+    s = s .. L["Net profit"] .. ":" .. profit .. CRLF
+    s = s .. L["Split between"] .. ":" .. n .. CRLF
+    s = s .. L["Share per member"] .. ":" .. avg .. (conf.rounddown and (" (" .. L["Round down"] .. ")") or "") .. CRLF
 
     return s
 end
@@ -339,7 +339,7 @@ ADDONSELF.genreport = function(items, n, channel, conf)
             table.insert( grp[l]["items"], i .. " (" .. cnt .. ") " .. GetMoneyStringL(c))
         end
 
-        -- table.insert(lines, string.format(L["Credit"] .. ": %s -> [%s] %s", i, l, GetMoneyStringL(c)))
+        -- table.insert(lines, string.format(L["Income"] .. ": %s -> [%s] %s", i, l, GetMoneyStringL(c)))
 
     end, function(item, c)
         local l = item["beneficiary"] or L["[Unknown]"]
@@ -355,15 +355,15 @@ ADDONSELF.genreport = function(items, n, channel, conf)
             }
         end
 
-        -- local s = string.format(L["Debit"] .. ": [%s] -> [%s] %s", d, l, GetMoneyStringL(c))
+        -- local s = string.format(L["Expense"] .. ": [%s] -> [%s] %s", d, l, GetMoneyStringL(c))
         local s = d .. " " .. GetMoneyStringL(c)
 
         if ct == "PROFIT_PERCENT" then
-            s = s .. " (" .. (item["cost"] or 0) .. " % " .. L["Net Profit"] .. ")"
+            s = s .. " (" .. (item["cost"] or 0) .. " % " .. L["Net profit"] .. ")"
         elseif ct == "REVENUE_PERCENT" then
-            s = s .. " (" .. (item["cost"] or 0) .. " % " .. L["Revenue"] .. ")"
+            s = s .. " (" .. (item["cost"] or 0) .. " % " .. L["Total income"] .. ")"
         elseif ct == "MUL_AVG" then
-            s = s .. " (" .. (item["cost"] or 0) .. " * " .. L["Per Member credit"] .. ")"
+            s = s .. " (" .. (item["cost"] or 0) .. " * " .. L["Share per member"] .. ")"
         end
 
         grp[l]["compensation"] = grp[l]["compensation"] + c
@@ -409,14 +409,14 @@ ADDONSELF.genreport = function(items, n, channel, conf)
         end
 
         if c > 0 then
-            table.insert(lines, "RaidLedger:.... " .. L["Credit"] .. " ....")
+            table.insert(lines, "RaidLedger:.... " .. L["Income"] .. " ....")
             -- table.insert(lines, "RaidLedger: " .. L["Top [%d] contributors"]:format(c))
         end
 
         for i = 1, c do
             if looter[i] then
                 local l = looter[i]
-                table.insert(lines, i .. ". {rt4} " .. L["Credit"] .. " " .. l["looter"] .. " [" .. GetMoneyStringL(l["cost"]) .. "]")
+                table.insert(lines, i .. ". {rt4} " .. L["Income"] .. " " .. l["looter"] .. " [" .. GetMoneyStringL(l["cost"]) .. "]")
 
                 for j, item in pairs(l["items"]) do
                     table.insert(lines, "... " .. j .. ". " .. l["looter"] .. " " .. item)
@@ -430,13 +430,13 @@ ADDONSELF.genreport = function(items, n, channel, conf)
     end
 
     if expense > 0 then
-        table.insert(lines, "RaidLedger:.... " .. L["Debit"] .. " ....")
+        table.insert(lines, "RaidLedger:.... " .. L["Expense"] .. " ....")
 
         local c = math.min( #compensation, 40)
 
         for i = 1, c do
             local l = compensation[i]
-            table.insert(lines, i .. ". {rt7} " .. L["Debit"] .. " " .. l["beneficiary"] .. " [" .. GetMoneyStringL(l["compensation"]) .. "]")
+            table.insert(lines, i .. ". {rt7} " .. L["Expense"] .. " " .. l["beneficiary"] .. " [" .. GetMoneyStringL(l["compensation"]) .. "]")
             for _, item in pairs(l["citems"]) do
                 table.insert(lines, "... " .. l["beneficiary"] .. " " .. item)
             end
@@ -457,11 +457,11 @@ ADDONSELF.genreport = function(items, n, channel, conf)
     profit = GetMoneyStringL(profit)
     avg = GetMoneyStringL(avg)
 
-    table.insert(lines, L["Revenue"] .. ": " .. revenue)
-    table.insert(lines, L["Expense"] .. ": " .. expense)
-    table.insert(lines, L["Net Profit"] .. ": " .. profit)
-    table.insert(lines, L["Split into"]  .. ": " .. n)
-    table.insert(lines, "RaidLedger: ..." .. L["Per Member credit"] .. ": [" .. avg .. (conf.rounddown and (" (" .. L["Round down"] .. ")]...") or "]..."))
+    table.insert(lines, L["Total income"] .. ": " .. revenue)
+    table.insert(lines, L["Total expenses"] .. ": " .. expense)
+    table.insert(lines, L["Net profit"] .. ": " .. profit)
+    table.insert(lines, L["Split between"]  .. ": " .. n)
+    table.insert(lines, "RaidLedger: ..." .. L["Share per member"] .. ": [" .. avg .. (conf.rounddown and (" (" .. L["Round down"] .. ")]...") or "]..."))
 
     sendchat(lines, channel)
 

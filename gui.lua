@@ -77,10 +77,10 @@ function GUI:UpdateSummary()
         rounddown = GUI.rouddownCheck:GetChecked(),
     })
 
-    self.summaryLabel:SetText(L["Revenue"] .. " " .. GetMoneyString(revenue) .. CRLF
-                           .. L["Expense"] .. " " .. GetMoneyString(expense) .. CRLF
-                           .. L["Net Profit"] .. " " .. GetMoneyString(profit) .. CRLF
-                           .. L["Per Member"] .. " " .. GetMoneyString(avg)
+    self.summaryLabel:SetText(L["Total income"] .. " " .. GetMoneyString(revenue) .. CRLF
+                           .. L["Total expenses"] .. " " .. GetMoneyString(expense) .. CRLF
+                           .. L["Net profit"] .. " " .. GetMoneyString(profit) .. CRLF
+                           .. L["Per member"] .. " " .. GetMoneyString(avg)
                         )
 end
 
@@ -705,9 +705,9 @@ function GUI:Init()
                     ctx.countdown = bf.countdown:GetValue()
 
                     -- L["Bid price"]
-                    SendRaidMessage(L["Bid accept"] .. " " .. item .. " " .. L["Current price"] .. " >>" .. GetMoneyStringL(ctx.currentprice) .. "<< ".. (ctx.pause and "" or L["Time left"] .. " " .. (SECOND_ONELETTER_ABBR:format(ctx.countdown))))
+                    SendRaidMessage(L["Bid accepted"] .. " " .. item .. " " .. L["Current price"] .. " >>" .. GetMoneyStringL(ctx.currentprice) .. "<< ".. (ctx.pause and "" or L["Time left"] .. " " .. (SECOND_ONELETTER_ABBR:format(ctx.countdown))))
                 else
-                    SendRaidMessage(L["Bid denied"] .. " " .. item .. " " .. L["Must bid higher than"] .. " " .. GetMoneyStringL(bid * 10000))
+                    SendRaidMessage(L["Bid rejected"] .. " " .. item .. " " .. L["Must bid higher than"] .. " " .. GetMoneyStringL(bid * 10000))
                 end
 
             end
@@ -786,7 +786,7 @@ function GUI:Init()
 
                 b:SetScript("OnEnter", function()
                     tooltip:SetOwner(b, "ANCHOR_RIGHT")
-                    tooltip:SetText(L["CTRL + Click to start and then pause timer"])
+                    tooltip:SetText(L["Ctrl-click to start with the timer paused"])
                     tooltip:Show()
                 end)
 
@@ -819,7 +819,7 @@ function GUI:Init()
 
                     local item = currentitem()
 
-                    SendRaidMessage(L["Start bid"] .. " " .. item .. " " .. L["Starting price"] .. " >>" .. GetMoneyStringL(ctx.currentprice) .. "<< " .. (ctx.pause and "" or L["Time left"] .. " " .. (SECOND_ONELETTER_ABBR:format(ctx.countdown))))
+                    SendRaidMessage(L["Bidding open"] .. " " .. item .. " " .. L["Starting price"] .. " >>" .. GetMoneyStringL(ctx.currentprice) .. "<< " .. (ctx.pause and "" or L["Time left"] .. " " .. (SECOND_ONELETTER_ABBR:format(ctx.countdown))))
 
                     ctx.timer = C_Timer.NewTicker(1, function()
                         if ctx.pause then
@@ -834,13 +834,13 @@ function GUI:Init()
                             ctx.timer:Cancel()
 
                             if ctx.currentwinner then
-                                SendRaidMessage(item .. " " .. L["Hammer Price"] .. " >>" .. GetMoneyStringL(ctx.currentprice) .. "<< " .. L["Winner"] .. " " .. ctx.currentwinner)
+                                SendRaidMessage(item .. " " .. L["Sold for"] .. " >>" .. GetMoneyStringL(ctx.currentprice) .. "<< " .. L["Winner"] .. " " .. ctx.currentwinner)
                                 ctx.entry["beneficiary"] = ctx.currentwinner
                                 ctx.entry["cost"] = ctx.currentprice / 10000
                                 ctx.entry["lock"] = true
                                 GUI:UpdateLootTableFromDatabase()
                             else
-                                SendRaidMessage(item .. " " .. L["is bought in"])
+                                SendRaidMessage(item .. " " .. L["No bids"])
                             end
 
                             ctx = nil
@@ -863,7 +863,7 @@ function GUI:Init()
                 bf.CancelBid = function()
                     if ctx then
                         ctx.timer:Cancel()
-                        SendRaidMessage(L["Bid canceled"], "RAID")
+                        SendRaidMessage(L["Auction canceled"], "RAID")
                     end
 
                     ctx = nil
@@ -878,7 +878,7 @@ function GUI:Init()
                         controlbtn:Show()
 
                         if ctx.pause then
-                            controlbtn:SetText(L["Go"])
+                            controlbtn:SetText(L["Resume"])
                         else
                             controlbtn:SetText(L["Pause"])
                         end
@@ -930,7 +930,7 @@ function GUI:Init()
 
         b:SetScript("OnEnter", function()
             tooltip:SetOwner(b, "ANCHOR_RIGHT")
-            tooltip:SetText(L["Set split into number when team size changes automatically"])
+            tooltip:SetText(L["Lock this number to keep it when the group size changes"])
             tooltip:Show()
         end)
 
@@ -955,7 +955,7 @@ function GUI:Init()
             if n == last then
                 return
             end
-            t:SetText(L["Split into (Current %d)"]:format(n))
+            t:SetText(L["Split between (now %d)"]:format(n))
 
             if not self.countEdit.islocked() then
                 self.countEdit:SetText(n)
@@ -974,7 +974,7 @@ function GUI:Init()
         b.text = b:CreateFontString(nil, "OVERLAY", "GameFontNormal")
         b.text:SetPoint("LEFT", b, "RIGHT", 0, 1)
         b:SetPoint("BOTTOMLEFT", f, 195, 60)
-        b.text:SetText(L["Round per member credit down"])
+        b.text:SetText(L["Round shares down"])
         b:SetScript("OnClick", function()
             GUI:UpdateSummary()
             Database:SetConfig("rounddownchecked", b:GetChecked())
@@ -1049,10 +1049,10 @@ function GUI:Init()
     -- credit
     do
         local b = CreateFrame("Button", nil, f, "GameMenuButtonTemplate")
-        b:SetWidth(60)
+        b:SetWidth(65)
         b:SetHeight(25)
         b:SetPoint("BOTTOMLEFT", 40, 95)
-        b:SetText("+" .. L["Credit"])
+        b:SetText("+" .. L["Income"])
         b:SetScript("OnClick", function()
             Database:AddCredit("")
             ScrollFrame_OnVerticalScroll(self.lootLogFrame.scrollframe, 0) -- move to top
@@ -1066,7 +1066,7 @@ function GUI:Init()
         local applytemplate = function(idx)
             local t = ADDONSELF.GetDebitTemplate(idx)
             if #t == 0 then
-                Print(L["Cannot find any debit entry in template, please check your template in options"])
+                Print(L["This template has no expenses. Check it in the options."])
                 return
             end
 
@@ -1077,10 +1077,10 @@ function GUI:Init()
         end
 
         local b = CreateFrame("Button", nil, f, "GameMenuButtonTemplate")
-        b:SetWidth(60)
+        b:SetWidth(65)
         b:SetHeight(25)
-        b:SetPoint("BOTTOMLEFT", 100, 95)
-        b:SetText("+" .. L["Debit"])
+        b:SetPoint("BOTTOMLEFT", 105, 95)
+        b:SetText("+" .. L["Expense"])
         b:SetScript("OnClick", function()
 
             if IsControlKeyDown() then
@@ -1096,7 +1096,7 @@ function GUI:Init()
 
         b:SetScript("OnEnter", function()
             tooltip:SetOwner(b, "ANCHOR_RIGHT")
-            tooltip:SetText(L["CTRL + Click to apply debit template"])
+            tooltip:SetText(L["Ctrl-click to apply an expense template"])
             tooltip:Show()
         end)
 
@@ -1108,7 +1108,7 @@ function GUI:Init()
         local templateMenu = {
             {
                 isTitle = true,
-                text = L["Debit Template"],
+                text = L["Expense template"],
                 notCheckable = true,
             }, -- 0
             {
@@ -1196,7 +1196,7 @@ function GUI:Init()
     -- logframe
     do
 
-        local CONVERT = L["#Try to convert to item link"]
+        local CONVERT = L["# Convert to item link"]
         local autoCompleteDebit = function(text)
             text = string.upper(text)
 
@@ -1205,7 +1205,7 @@ function GUI:Init()
             for _, name in pairs({
                 L["Compensation: Tank"],
                 L["Compensation: Healer"],
-                L["Compensation: Repait Bot"],
+                L["Compensation: Repair bot"],
                 L["Compensation: DPS"],
                 L["Compensation: Other"],
             }) do
@@ -1498,10 +1498,10 @@ function GUI:Init()
             end
 
             if entry["type"] == "DEBIT" then
-                cellFrame.text:SetText(L["Debit"])
+                cellFrame.text:SetText(L["Expense"])
                 AutoCompleteEditBox_SetAutoCompleteSource(cellFrame.textBox, autoCompleteDebit)
             else
-                cellFrame.text:SetText(L["Credit"])
+                cellFrame.text:SetText(L["Income"])
                 AutoCompleteEditBox_SetAutoCompleteSource(cellFrame.textBox, autoCompleteCredit)
             end
 
@@ -1526,7 +1526,7 @@ function GUI:Init()
                             entry["detail"]["type"] = "ITEM"
                             self:UpdateLootTableFromDatabase()
                         else
-                            Print(L["convert failed, text can be either item id or item name"])
+                            Print(L["Item not found. Enter an item ID or name."])
                         end
 
                         return true
@@ -1615,21 +1615,21 @@ function GUI:Init()
             },
             {
                 costtype = "PROFIT_PERCENT",
-                text =  GREEN_FONT_COLOR:WrapTextInColorCode(" % " .. L["Net Profit"]),
+                text =  GREEN_FONT_COLOR:WrapTextInColorCode(" % " .. L["Net profit"]),
                 func = function()
                     setCostType("PROFIT_PERCENT")
                 end,
             },
             {
                 costtype = "REVENUE_PERCENT",
-                text = LIGHTBLUE_FONT_COLOR:WrapTextInColorCode(" % " .. L["Revenue"]),
+                text = LIGHTBLUE_FONT_COLOR:WrapTextInColorCode(" % " .. L["Total income"]),
                 func = function()
                     setCostType("REVENUE_PERCENT")
                 end,
             },
             {
                 costtype = "MUL_AVG",
-                text = " * " .. L["Per Member credit"],
+                text = " * " .. L["Share per member"],
                 func = function()
                     setCostType("MUL_AVG")
                 end,
@@ -1746,7 +1746,7 @@ function GUI:Init()
 
                 cellFrame.checkbox:SetScript("OnEnter", function()
                     tooltip:SetOwner(cellFrame, "ANCHOR_RIGHT")
-                    tooltip:SetText(L["Mark as outstanding payment"])
+                    tooltip:SetText(L["Mark as unpaid"])
                     tooltip:Show()
                 end)
 
@@ -1784,7 +1784,7 @@ function GUI:Init()
                 ["DoCellUpdate"] = entryUpdate,
             },
             {
-                ["name"] = L["Beneficiary"],
+                ["name"] = L["Recipient"],
                 ["width"] = 150,
                 ["DoCellUpdate"] = beneficiaryUpdate,
             },
@@ -1818,7 +1818,7 @@ function GUI:Init()
                     StaticPopupDialogs["RAIDLEDGER_DELETE_ITEM"].text = L["Remove this record?"]
 
                     if IsShiftKeyDown() then
-                        StaticPopupDialogs["RAIDLEDGER_DELETE_ITEM"].text = L["Remove ALL SAME record?"]
+                        StaticPopupDialogs["RAIDLEDGER_DELETE_ITEM"].text = L["Remove all identical records?"]
 
                         StaticPopupDialogs["RAIDLEDGER_DELETE_ITEM"].OnAccept = function()
                             StaticPopup_Hide("RAIDLEDGER_DELETE_ITEM")
@@ -1927,7 +1927,7 @@ function GUI:Init()
                     },
                     {
                         arg1 = nil,
-                        text = L["Last used"],
+                        text = L["Last used channel"],
                         func = setReportChannel,
                         checked = reportChannelChecked,
                     },
@@ -1987,7 +1987,7 @@ function GUI:Init()
                     })
 
                     local lines = {}
-                    table.insert(lines, L["Per Member"] .. ": " .. GetMoneyStringL(avg))
+                    table.insert(lines, L["Per member"] .. ": " .. GetMoneyStringL(avg))
 
                     for i, g in pairs(groups) do
 
@@ -2009,14 +2009,14 @@ function GUI:Init()
                         end
                     end
 
-                    table.insert(lines, L["Per Member"] .. ": " .. GetMoneyStringL(avg))
+                    table.insert(lines, L["Per member"] .. ": " .. GetMoneyStringL(avg))
 
                     SendToChatSlowly(lines, optctx.channel)
                 end,
                 notCheckable = true,
             },
             {
-                text = L["0 credit items"],
+                text = L["0 gold items"],
                 func = function()
                     local items = Database:GetCurrentLedger()["items"]
                     local lines = {}
@@ -2052,7 +2052,7 @@ function GUI:Init()
                 notCheckable = true,
             },
             {
-                text = L["Credit"],
+                text = L["Income"],
                 func = function()
                     local lines = {}
                     local _, _, revenue = calcavg(Database:GetCurrentLedger()["items"], GUI:GetSplitNumber(), function(item, cost)
@@ -2066,7 +2066,7 @@ function GUI:Init()
                     })
 
                     revenue = GetMoneyStringL(revenue)
-                    table.insert(lines, L["Revenue"] .. ": " .. revenue)
+                    table.insert(lines, L["Total income"] .. ": " .. revenue)
 
                     SendToChatSlowly(lines, optctx.channel)
 
@@ -2074,7 +2074,7 @@ function GUI:Init()
                 notCheckable = true,
             },
             {
-                text = L["Debit"],
+                text = L["Expense"],
                 func = function()
                     GenReport(Database:GetCurrentLedger()["items"], GUI:GetSplitNumber(), optctx.channel, {
                         expenseonly = true,
@@ -2083,7 +2083,7 @@ function GUI:Init()
                 notCheckable = true,
             },
             {
-                text = L["Outstanding Payment"],
+                text = L["Unpaid items"],
                 func = function ()
                     local items = Database:GetCurrentLedger()["items"]
                     local lines = {}
@@ -2110,7 +2110,7 @@ function GUI:Init()
                     end
 
                     for k, p in pairs(debtor) do
-                        table.insert(lines, k .. L["owes"] .. GetMoneyStringL(p["amount"] * 10000) .. L["outstanding balance"] .. ":")
+                        table.insert(lines, L["%s owes %s:"]:format(k, GetMoneyStringL(p["amount"] * 10000)))
                         for _, i in pairs(p["items"]) do
                             table.insert(lines, i[1] .. " " .. GetMoneyStringL(i[2] * 10000))
                         end
@@ -2126,7 +2126,7 @@ function GUI:Init()
                 notCheckable = true,
             },
             {
-                text = FILTER .. " " .. L["0 credit items"],
+                text = L["Hide 0 gold items"],
                 isNotRadio = true,
                 func = function(self)
                     optctx.filterzero = not optctx.filterzero
@@ -2169,7 +2169,7 @@ function GUI:Init()
 
         b:SetScript("OnEnter", function()
             tooltip:SetOwner(b, "ANCHOR_RIGHT")
-            tooltip:SetText(L["Right click to choose channel"] .. "\r\n" .. L["CTRL + click for summary mode"])
+            tooltip:SetText(L["Right-click to choose a channel"] .. "\r\n" .. L["Ctrl-click to report only the summary"])
             tooltip:Show()
         end)
 
@@ -2204,7 +2204,7 @@ function GUI:Init()
                 countEdit:Disable()
                 hidelockedCheck:Hide()
                 exportEditbox:GetParent():Show()
-                b:SetText(L["Close text export"])
+                b:SetText(L["Close export"])
             end
 
             exportEditbox:SetText(GenExport(Database:GetCurrentLedger()["items"], GUI:GetSplitNumber(), opt))
@@ -2223,7 +2223,7 @@ function GUI:Init()
                 notCheckable = true,
             }, -- 0
             {
-                text = L["Excel csv"],
+                text = L["Export as CSV"],
                 notCheckable = true,
                 func = function()
                     onclick({
@@ -2323,12 +2323,12 @@ RegEvent("ADDON_LOADED", function()
                 teamtotal = teamtotal + c * avg
 
                 if c > 0 then
-                    tooltip:SetText(L["Member credit for subgroup"])
+                    tooltip:SetText(L["Subgroup shares"])
                     tooltip:AddLine(L["Subgroup total"] .. ": " .. GetMoneyString(teamtotal))
-                    tooltip:AddLine(L["Per Member"] .. ": " .. GetMoneyString(avg))
+                    tooltip:AddLine(L["Per member"] .. ": " .. GetMoneyString(avg))
 
                     if special then
-                        tooltip:AddLine(L["Special Members"])
+                        tooltip:AddLine(L["Members with extra pay"])
                         for _, member in pairs(members) do
                             if member.cost > 0 then
                                 tooltip:AddLine(member.text .. ": " .. GetMoneyString(avg + member.cost) )

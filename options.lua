@@ -31,7 +31,7 @@ RegEvent("ADDON_LOADED", function()
 
         local tt = t:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
         tt:SetPoint("BOTTOMLEFT", t, "TOPLEFT", 20, 0)
-        tt:SetText(L["Auto recording quality"])
+        tt:SetText(L["Minimum loot quality"])
 
         local onclick = function(self)
             UIDropDownMenu_SetSelectedValue(t, self.value)
@@ -70,7 +70,7 @@ RegEvent("ADDON_LOADED", function()
 
         local tt = t:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
         tt:SetPoint("BOTTOMLEFT", t, "TOPLEFT", 20, 0)
-        tt:SetText(L["Auto recording loot"])
+        tt:SetText(L["Auto-record loot"])
 
         local onclick = function(self)
             UIDropDownMenu_SetSelectedValue(t, self.value)
@@ -88,7 +88,7 @@ RegEvent("ADDON_LOADED", function()
 
             do
                 local info = UIDropDownMenu_CreateInfo()
-                info.text = L["In Raid Only"]
+                info.text = L["In raid only"]
                 info.value = 1
                 info.func = onclick
                 UIDropDownMenu_AddButton(info)
@@ -119,7 +119,7 @@ RegEvent("ADDON_LOADED", function()
 
         local tt = t:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
         tt:SetPoint("BOTTOMLEFT", t, "TOPLEFT", 20, 0)
-        tt:SetText(L["Popup outstanding input dialog"])
+        tt:SetText(L["Ask for unpaid amount"])
 
         local onclick = function(self)
             UIDropDownMenu_SetSelectedValue(t, self.value)
@@ -137,7 +137,7 @@ RegEvent("ADDON_LOADED", function()
 
             do
                 local info = UIDropDownMenu_CreateInfo()
-                info.text = L["In Raid Only"]
+                info.text = L["In raid only"]
                 info.value = 1
                 info.func = onclick
                 UIDropDownMenu_AddButton(info)
@@ -161,7 +161,7 @@ RegEvent("ADDON_LOADED", function()
 
         b.text = b:CreateFontString(nil, "OVERLAY", "GameFontNormal")
         b.text:SetPoint("LEFT", b, "RIGHT", 0, 1)
-        b.text:SetText(L["Minimap Icon"])
+        b.text:SetText(L["Minimap icon"])
         b:SetChecked(Database:GetConfigOrDefault("minimapicon", true))
         b:SetScript("OnClick", function()
             Database:SetConfig("minimapicon", b:GetChecked())
@@ -208,7 +208,7 @@ RegEvent("ADDON_LOADED", function()
 
         b.text = b:CreateFontString(nil, "OVERLAY", "GameFontNormal")
         b.text:SetPoint("LEFT", b, "RIGHT", 0, 1)
-        b.text:SetText(L["Raid Frame Button"])
+        b.text:SetText(L["Raid frame button"])
         b:SetChecked(Database:GetConfigOrDefault("raidbutton", true))
 
         local showorhide = function()
@@ -282,7 +282,7 @@ RegEvent("ADDON_LOADED", function()
 
         local tt = t:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
         tt:SetPoint("BOTTOMLEFT", t, "TOPLEFT", 20, 0)
-        tt:SetText(L["Debit Template"])
+        tt:SetText(L["Expense template"])
 
         local templates = Database:GetConfigOrDefault("debittemplates", {})
 
@@ -530,7 +530,7 @@ RegEvent("ADDON_LOADED", function()
 
             local tt = t:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
             tt:SetPoint("BOTTOMLEFT", t, "TOPLEFT", 10, 0)
-            tt:SetText(L["Auto recording blacklist"])
+            tt:SetText(L["Auto-record blacklist"])
 
             t:SetPoint("TOPLEFT", f, 25, -450)
             t:SetWidth(550)
@@ -568,7 +568,7 @@ RegEvent("ADDON_LOADED", function()
             edit:SetScript("OnEscapePressed", edit.ClearFocus)
     
             s:SetScrollChild(edit)
-            edit:SetText(Database:GetConfigOrDefault("filteritems", L["# one item per line, can be item name or item id"] .. "\n" .. L["# line starts with # will be ignored"] .. "\n"))
+            edit:SetText(Database:GetConfigOrDefault("filteritems", L["# One item per line: item name or item ID"] .. "\n" .. L["# Lines starting with # are ignored"] .. "\n"))
         end    
     
           
@@ -579,7 +579,7 @@ end)
 
 
 StaticPopupDialogs["RAIDLEDGER_DEBIT_TEMPLATE_NAME"] = {
-    text = L["Name of Debit template"],
+    text = L["Expense template name"],
     button1 = ACCEPT,
     button2 = CANCEL,
     hasEditBox = true,
