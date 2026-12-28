@@ -142,8 +142,7 @@ read_globals = {
 files = {
     ["cli.lua"] = {
         ignore = {
-            "542", "211/AUTOADDLOOT_TYPE_ALL", "211/what", "431/frame",
-            "111/b", "113/b", "612",
+            "542", "211/AUTOADDLOOT_TYPE_ALL", "211/what", "431/frame", "612",
         },
     },
     ["db.lua"] = {
@@ -157,7 +156,7 @@ files = {
         ignore = {
             "542", "211/celldata", "211/owned", "221/usegold", "221/usepercent", "211/ensureone",
             "211/idx", "211/c", "211/cnt", "421/cnt", "431/itemTexture",
-            "431/b", "432/self", "111/txt", "113/txt", "113/bidClick",
+            "431/b", "432/self",
         },
     },
     ["options.lua"] = {
