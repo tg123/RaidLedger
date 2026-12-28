@@ -4,7 +4,7 @@ local L = ADDONSELF.L
 local GUI = ADDONSELF.gui
 local Database = ADDONSELF.db
 local Print = ADDONSELF.print
-local deformat = ADDONSELF.deformat
+local deformat = ADDONSELF.deformat.Deformat
 local RegEvent = ADDONSELF.regevent
 local GetItemInfo = ADDONSELF.compat.GetItemInfo
 local ChatEdit_GetActiveWindow = ADDONSELF.compat.ChatEdit_GetActiveWindow
@@ -108,6 +108,7 @@ RegEvent("ADDON_LOADED", function()
     config.hide = not Database:GetConfigOrDefault("minimapicon", true)
     Database:SetConfig("minimapicons", config)
 
+    ---@diagnostic disable-next-line: missing-fields
     icon:Register("RaidLedger", ldb:NewDataObject("RaidLedger", {
             icon = "Interface\\AddOns\\RaidLedger\\icon",
             OnClick = function() 
@@ -134,6 +135,7 @@ do
     while frame do
         if frame:GetName() == "AlertFrame" then
 
+            ---@diagnostic disable-next-line: undefined-field
             local cleartoast = frame:AddSimpleAlertFrameSubSystem("MoneyWonAlertFrameTemplate", function(frame, text)
 
                 frame.Icon:SetTexture("Interface\\AddOns\\RaidLedger\\icon")
@@ -144,7 +146,7 @@ do
                 frame:SetScript("OnClick", clearledger)
 
                 if not frame.closebtn then
-                    b = CreateFrame("Button", nil, frame, "UIPanelCloseButton")
+                    local b = CreateFrame("Button", nil, frame, "UIPanelCloseButton")
                     b:SetPoint("TOPRIGHT", frame, 0, 0);
                     frame.closebtn = b
                 end

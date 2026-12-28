@@ -14,21 +14,10 @@ jobs:
     - name: Create Package
       uses: BigWigsMods/packager@master
       with:
-        args: ${{ github.event_name == 'pull_request' && '-S -d' || '-S' }}
-      env:
-        CF_API_KEY: ${{ secrets.CF_API_KEY }}
-        WAGO_API_TOKEN: ${{ secrets.WAGO_API_TOKEN }}
+        args: -S -d # no upload until the package is checked
 
-    - name: Check packaged RaidLedger with wowlua-ls (advisory)
-      continue-on-error: true
+    - name: Check packaged RaidLedger with wowlua-ls
       run: |
-        shopt -s nullglob
-        archives=(.release/RaidLedger-*.zip)
-        if [ "${#archives[@]}" -eq 0 ]; then
-          echo "::notice::No RaidLedger package ZIP produced; skipping wowlua-ls"
-          exit 0
-        fi
-
         binary="$RUNNER_TEMP/wowlua_ls"
         curl --fail --silent --show-error --location --retry 3 \
           --output "$binary" \
@@ -36,9 +25,25 @@ jobs:
         echo "791ff790e08c0f873b3686ccfc34b26a1b6f6e9a39ec5898d4e4bd0696080fef  $binary" | sha256sum --check
         chmod +x "$binary"
 
-        for archive in "${archives[@]}"; do
-          extracted="$(mktemp -d "$RUNNER_TEMP/raidledger-package.XXXXXX")"
-          unzip -q "$archive" -d "$extracted"
-          "$binary" check "$extracted/RaidLedger" --severity warning
-        done
-        
+        package="$RUNNER_TEMP/package"
+        unzip -q .release/RaidLedger-*.zip -d "$package"
+
+        # wowlua-ls passes an empty folder
+        if [ ! -f "$package/RaidLedger/RaidLedger.toc" ]; then
+          echo "::error::RaidLedger.toc is missing from the package"
+          exit 1
+        fi
+
+        cp .wowluarc.json "$package/RaidLedger/" # the packager leaves out dotfiles
+        "$binary" check "$package/RaidLedger" --severity warning
+
+    # The packager can't upload an existing zip, so this builds it again from
+    # the same commit.
+    - name: Upload Package
+      if: github.event_name == 'push'
+      uses: BigWigsMods/packager@master
+      with:
+        args: -S
+      env:
+        CF_API_KEY: ${{ secrets.CF_API_KEY }}
+        WAGO_API_TOKEN: ${{ secrets.WAGO_API_TOKEN }}

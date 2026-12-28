@@ -868,7 +868,7 @@ function GUI:Init()
                 bf.CancelBid = function()
                     if ctx then
                         ctx.timer:Cancel()
-                        SendRaidMessage(L["Auction canceled"], "RAID")
+                        SendRaidMessage(L["Auction canceled"])
                     end
 
                     ctx = nil
@@ -877,7 +877,7 @@ function GUI:Init()
 
                 bf.UpdateButtonCountdown = function()
                     if ctx then
-                        b:SetText(CANCEL .. "(" .. GREEN_FONT_COLOR:WrapTextInColorCode(ctx.countdown) .. ")")
+                        b:SetText(CANCEL .. "(" .. GREEN_FONT_COLOR:WrapTextInColorCode(tostring(ctx.countdown)) .. ")")
                         moretimebtn:Show()
                         lesstimebtn:Show()
                         controlbtn:Show()
@@ -963,7 +963,7 @@ function GUI:Init()
             t:SetText(L["Split between (now %d)"]:format(n))
 
             if not self.countEdit.islocked() then
-                self.countEdit:SetText(n)
+                self.countEdit:SetText(tostring(n))
             end
 
             last = GetRosterNumber()
@@ -1232,8 +1232,6 @@ function GUI:Init()
         local autoCompleteCredit = function(text)
             local data = {}
 
-            txt = strtrim(txt or "")
-            txt = strtrim(txt, "[]")
             local name = GetItemInfo(text)
 
             if name then
@@ -1571,7 +1569,7 @@ function GUI:Init()
                 cellFrame.bidButton = CreateFrame("Button", nil, cellFrame, "GameMenuButtonTemplate")
                 cellFrame.bidButton:SetPoint("LEFT", cellFrame.textBox, "RIGHT", 10, 0)
                 cellFrame.bidButton:SetSize(25, 25)
-                cellFrame.bidButton:SetScript("OnClick", bidClick)
+                -- cellFrame.bidButton:SetScript("OnClick", bidClick)
                 local icon = cellFrame.bidButton:CreateTexture(nil, 'ARTWORK')
                 icon:SetTexture("Interface\\GroupFrame\\UI-Group-MasterLooter")
                 icon:SetPoint("CENTER", -1, 0)

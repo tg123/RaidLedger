@@ -62,4 +62,4 @@ end
 compat.LE_ITEM_QUALITY_RARE = (Enum and Enum.ItemQuality and Enum.ItemQuality.Rare) or LE_ITEM_QUALITY_RARE or 3
 compat.LE_AUTOCOMPLETE_PRIORITY_IN_GROUP = (Enum and Enum.AutoCompletePriority and Enum.AutoCompletePriority.InGroup) or LE_AUTOCOMPLETE_PRIORITY_IN_GROUP
 
-compat.issecretvalue = issecretvalue or function() return false end
+compat.issecretvalue = issecretvalue or function(_) return false end
